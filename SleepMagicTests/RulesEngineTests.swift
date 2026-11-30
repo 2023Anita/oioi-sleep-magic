@@ -276,7 +276,8 @@ final class RulesEngineTests: XCTestCase {
         XCTAssertEqual(engine.score(night: perfect, age: 30).value, 100)
         // 6 h (1 h short → 60), efficiency 75 % → (75−50)/35·100 = 71.43, 2 wakes → 70, REM 25 % → 100
         let n = night(asleep: 360, inBed: 480, rem: 90, deep: 60, core: 210, awakenings: 2)
-        let expected = (60 * 50 + 71.428_571 * 25 + 70 * 15 + 100 * 10) / 100
+        let parts: [Double] = [60.0 * 50, 71.428_571 * 25, 70.0 * 15, 100.0 * 10]
+        let expected: Double = parts.reduce(0, +) / 100
         XCTAssertEqual(engine.score(night: n, age: 30).value, Int(expected.rounded()))
         // Only duration available.
         XCTAssertEqual(engine.score(night: night(asleep: 300), age: 30).value, 20)

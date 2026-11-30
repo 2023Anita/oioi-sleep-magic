@@ -110,7 +110,7 @@ struct TrendsView: View {
                             .symbolSize(20)
                     }
                 }
-                .chartYScale(domain: 0...100)
+                .chartYScale(domain: 0.0...100.0)
                 .chartYAxis { AxisMarks(position: .leading) { _ in AxisGridLine().foregroundStyle(Color.white.opacity(0.1)); AxisValueLabel().foregroundStyle(Theme.cream.opacity(0.6)) } }
                 .chartXAxis { AxisMarks(values: .stride(by: .day, count: range > 7 ? 7 : 1)) { _ in AxisValueLabel(format: .dateTime.day()).foregroundStyle(Theme.cream.opacity(0.6)) } }
             }

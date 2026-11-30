@@ -92,7 +92,7 @@ struct WeeklyView: View {
         .background(WashiBackground())
         .ignoresSafeArea(edges: .top)
         .sheet(item: $why) { WhySheet(item: $0).environmentObject(model) }
-        .task(id: model.refreshCount) { render() }
+        .task(id: model.refreshCount) { await MainActor.run { render() } }
     }
 
     private var hero: some View {
