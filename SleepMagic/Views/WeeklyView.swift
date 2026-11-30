@@ -143,6 +143,7 @@ struct WeeklyView: View {
             if let e = d.exercise { stat(LS("Exercise"), e, LS("min"), d.exerciseSub) }
             if let dl = d.daylight { stat(LS("Daylight / day"), dl, LS("min"), d.daylightSub) }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func stat(_ title: String, _ value: String, _ unit: String, _ sub: String?) -> some View {
@@ -153,7 +154,9 @@ struct WeeklyView: View {
                 Text(unit).font(.system(size: 12)).foregroundStyle(Theme.cream.opacity(0.75))
             }
             if let sub { Text(sub).font(.system(size: 11)).foregroundStyle(Theme.cream.opacity(0.65)).lineLimit(2) }
+            Spacer(minLength: 0)
         }
+        .frame(maxHeight: .infinity, alignment: .topLeading)
         .glassCard(radius: 22, padding: 12)
     }
 

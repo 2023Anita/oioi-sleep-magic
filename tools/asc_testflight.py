@@ -77,13 +77,17 @@ def step_group(aid):
     existing = call("GET", f"/v1/betaTesters?filter[email]={TESTER['email']}&limit=5")
     if existing and existing["data"]:
         tid = existing["data"][0]["id"]
-        call("POST", f"/v1/betaGroups/{gid}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": tid}]})
-        print(f"Added existing tester {TESTER['email']} ({tid}) to {GROUP_NAME}")
+        if call("POST", f"/v1/betaGroups/{gid}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": tid}]}) is not None:
+            print(f"Added existing tester {TESTER['email']} ({tid}) to {GROUP_NAME}")
+            return
+        print("Adding the existing tester record failed; trying to create the tester in the group")
+    res = call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": TESTER,
+               "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": gid}]}}}})
+    if res:
+        print(f"Created tester {TESTER['email']} in {GROUP_NAME}")
     else:
-        res = call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": TESTER,
-                   "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": gid}]}}}})
-        if res:
-            print(f"Created tester {TESTER['email']} in {GROUP_NAME}")
+        print(f"::warning::Could not add {TESTER['email']} to {GROUP_NAME} via the API (internal testers must be "
+              f"App Store Connect users); add them in App Store Connect → TestFlight → {GROUP_NAME}.")
 
 
 def step_status(aid):

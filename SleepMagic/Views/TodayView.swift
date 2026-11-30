@@ -72,8 +72,9 @@ struct TodayView: View {
                 .clipped()
                 .overlay(
                     LinearGradient(stops: [
-                        .init(color: Theme.night.opacity(0.35), location: 0),
-                        .init(color: Theme.night.opacity(0), location: 0.18),
+                        .init(color: Theme.night.opacity(0.6), location: 0),
+                        .init(color: Theme.night.opacity(0.25), location: 0.16),
+                        .init(color: Theme.night.opacity(0), location: 0.3),
                         .init(color: Theme.night.opacity(0), location: 0.62),
                         .init(color: Theme.night, location: 1),
                     ], startPoint: .top, endPoint: .bottom)
@@ -87,6 +88,7 @@ struct TodayView: View {
                     (Text("OiOi ").foregroundStyle(Theme.gold).fontWeight(.bold) + Text(LS("Sleep Magic")))
                         .font(.system(size: 13))
                         .tracking(1)
+                        .shadow(color: .black.opacity(0.45), radius: 3, y: 1)
                     Text(Presentation.dateTitle(model.now))
                         .font(.system(size: 26, weight: .bold))
                         .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
@@ -97,7 +99,7 @@ struct TodayView: View {
                     .accessibilityLabel(LS("Settings"))
             }
             .padding(.horizontal, 22)
-            .padding(.top, 62)
+            .padding(.top, 72)
         }
         .frame(height: 470)
     }
@@ -175,7 +177,8 @@ struct TodayView: View {
         }
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) { legendItems(items) }
-            VStack(alignment: .leading, spacing: 4) { legendItems(items) }
+            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                      alignment: .leading, spacing: 4) { legendItems(items) }
         }
         .font(.system(size: 11))
         .foregroundStyle(Theme.cream.opacity(0.85))
