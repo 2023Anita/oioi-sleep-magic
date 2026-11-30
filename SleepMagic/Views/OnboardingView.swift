@@ -18,18 +18,43 @@ struct OnboardingView: View {
     var body: some View {
         ZStack {
             WashiBackground()
-            TabView(selection: $page) {
-                welcome.tag(0)
-                permissions.tag(1)
-                age.tag(2)
-                disclaimer.tag(3)
-                reminder.tag(4)
+            // Page dots live in their own bar under the pages (not floating over them), so they
+            // never sit on top of text on small screens or with large Dynamic Type.
+            VStack(spacing: 0) {
+                TabView(selection: $page) {
+                    welcome.tag(0)
+                    permissions.tag(1)
+                    age.tag(2)
+                    disclaimer.tag(3)
+                    reminder.tag(4)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                pageDots
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .interactive))
         }
         .foregroundStyle(Theme.cream)
         .sheet(isPresented: $showLanguage) { LanguagePicker().environmentObject(model) }
+    }
+
+    private static let pageCount = 5
+
+    private var pageDots: some View {
+        HStack(spacing: 9) {
+            ForEach(0..<Self.pageCount, id: \.self) { i in
+                Circle()
+                    .fill(i == page ? Theme.gold : Theme.cream.opacity(0.35))
+                    .frame(width: 7, height: 7)
+                    .onTapGesture { withAnimation { page = i } }
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(Capsule().fill(Theme.night.opacity(0.7)))
+        .padding(.top, 8).padding(.bottom, 6)
+        .frame(maxWidth: .infinity)
+        .background(Theme.night.opacity(0.55).ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Theme.cream.opacity(0.08)).frame(height: 1) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(page + 1) / \(Self.pageCount)")
     }
 
     private func pageFrame<C: View>(@ViewBuilder _ c: () -> C) -> some View {
@@ -37,10 +62,9 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 18) { c() }
                 .padding(.horizontal, 24)
                 .padding(.top, 40)
-                .padding(.bottom, 80)
+                .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 12) }
     }
 
     private func next(_ label: String = LS("Continue"), action: @escaping () -> Void) -> some View {

@@ -51,7 +51,14 @@ struct TodayView: View {
         .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 20) }
         .onChange(of: model.hasLoadedOnce) { _, loaded in
             guard loaded, Demo.scrollToBottom else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { proxy.scrollTo("bottom", anchor: .bottom) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { proxy.scrollTo("bottom", anchor: .bottom) }
+        }
+        .onAppear {
+            // The data is often loaded before this view appears, so onChange alone never fires.
+            guard model.hasLoadedOnce, Demo.scrollToBottom else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                withAnimation(.easeInOut(duration: 0.4)) { proxy.scrollTo("bottom", anchor: .bottom) }
+            }
         }
         }
         .background(WashiBackground())
@@ -71,12 +78,17 @@ struct TodayView: View {
 
     private var hero: some View {
         ZStack(alignment: .top) {
-            Image("TodayHero")
-                .resizable()
-                .scaledToFill()
-                .frame(height: 470)
+            // Clear fixed-height frame with the art as a clipped overlay, so the fill image
+            // never widens the column (it did on the 4.7" iPhone SE).
+            Color.clear
                 .frame(maxWidth: .infinity)
-                .scaleEffect(heroScale, anchor: UnitPoint(x: 0.5, y: 0.4))
+                .frame(height: 470)
+                .overlay {
+                    Image("TodayHero")
+                        .resizable()
+                        .scaledToFill()
+                        .scaleEffect(heroScale, anchor: UnitPoint(x: 0.5, y: 0.4))
+                }
                 .clipped()
                 .overlay(
                     LinearGradient(stops: [

@@ -124,7 +124,7 @@ jobs:
             done
           }
           ALL="today today_bottom trends trends_bottom weekly weekly_bottom settings settings_bottom reminders why widget empty_today empty_trends empty_weekly onb0 onb1 onb2 onb3 onb4"
-          SMALL_LIST="today today_bottom weekly weekly_bottom trends settings reminders why onb0 onb1 onb4"
+          SMALL_LIST="today today_bottom weekly weekly_bottom trends settings reminders why widget onb0 onb1 onb2 onb3 onb4"
           AXL_LIST="today today_bottom weekly weekly_bottom trends settings reminders why widget onb0 onb1 onb4"
 
           if [[ ",$SETS," == *",big,"* || ",$SETS," == *",axl,"* || ",$SETS," == *",video,"* ]]; then boot "$BIG"; fi

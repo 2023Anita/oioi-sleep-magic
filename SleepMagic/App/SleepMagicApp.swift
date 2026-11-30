@@ -100,13 +100,19 @@ struct WidgetPreviewScreen: View {
     var body: some View {
         ZStack {
             LinearGradient(colors: [Color(hex: 0x3A4E86), Color(hex: 0x1B2748)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            VStack(spacing: 28) {
-                ForEach([CapyPose.stretch, CapyPose.sleep], id: \.self) { pose in
-                    MoonWidgetView(entry: MoonEntry(date: Date(), snapshot: snap, pose: pose))
-                        .padding(16)
-                        .frame(width: 170, height: 170)
-                        .background(MoonWidgetView.background(night: pose == .sleep))
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            // The small widget at the largest (170 pt) and smallest (148 pt, iPhone SE) sizes,
+            // day and night art. systemSmall is the only family the widget supports.
+            VStack(spacing: 22) {
+                ForEach([CGFloat(170), 148], id: \.self) { side in
+                    HStack(spacing: 18) {
+                        ForEach([CapyPose.stretch, CapyPose.sleep], id: \.self) { pose in
+                            MoonWidgetView(entry: MoonEntry(date: Date(), snapshot: snap, pose: pose))
+                                .padding(side > 160 ? 16 : 14)
+                                .frame(width: side, height: side)
+                                .background(MoonWidgetView.background(night: pose == .sleep))
+                                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        }
+                    }
                 }
             }
         }

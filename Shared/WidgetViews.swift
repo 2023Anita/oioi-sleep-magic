@@ -16,33 +16,41 @@ struct MoonWidgetView: View {
     private var night: Bool { entry.pose == .sleep }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Image(entry.pose == .sleep ? "PoseTuck" : entry.pose.imageName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 70, height: 70)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .offset(x: 6, y: 6)
-                .opacity(0.95)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(entry.snapshot?.score.map(String.init) ?? "–")
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(red: 0.97, green: 0.86, blue: 0.58))
-                    Image(systemName: "moon.fill").font(.system(size: 11))
-                        .foregroundStyle(Color(red: 0.95, green: 0.79, blue: 0.42))
+        // Capybara sits up beside the score; the line gets the full width below it, so the two
+        // never overlap (checked at the 148, 158 and 170 pt small-widget sizes).
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top, spacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(entry.snapshot?.score.map(String.init) ?? "–")
+                            .font(.system(size: 30, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color(red: 0.97, green: 0.86, blue: 0.58))
+                            .lineLimit(1)
+                        Image(systemName: "moon.fill").font(.system(size: 11))
+                            .foregroundStyle(Color(red: 0.95, green: 0.79, blue: 0.42))
+                    }
+                    Text(LS("Moonlight charge"))
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                 }
-                Text(LS("Moonlight charge"))
-                    .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.7))
-                Text(entry.snapshot?.line ?? LS("Open OiOi Sleep Magic to see today's line."))
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.85)
-                    .padding(.trailing, 30)
-                    .padding(.top, 4)
+                Spacer(minLength: 0)
+                Image(entry.pose == .sleep ? "PoseTuck" : entry.pose.imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 52, height: 52)
+                    .offset(x: 4, y: -4)
+                    .opacity(0.95)
+                    .accessibilityHidden(true)
             }
+            Text(entry.snapshot?.line ?? LS("Open OiOi Sleep Magic to see today's line."))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(4)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
         }
         .containerBackground(for: .widget) { Self.background(night: night) }
     }

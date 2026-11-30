@@ -117,11 +117,16 @@ struct WeeklyView: View {
 
     private var hero: some View {
         ZStack(alignment: .topLeading) {
-            Image("WeeklyHero")
-                .resizable()
-                .scaledToFill()
-                .frame(height: 300)
+            // Clear fixed-height frame with the art as a clipped overlay, so the fill image
+            // never widens the column (it did on the 4.7" iPhone SE).
+            Color.clear
                 .frame(maxWidth: .infinity)
+                .frame(height: 300)
+                .overlay {
+                    Image("WeeklyHero")
+                        .resizable()
+                        .scaledToFill()
+                }
                 .clipped()
                 .overlay(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.62),
                                                 .init(color: Theme.night, location: 1)], startPoint: .top, endPoint: .bottom))

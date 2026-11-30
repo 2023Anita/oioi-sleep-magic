@@ -70,7 +70,10 @@ struct TrendsView: View {
                 Spacer()
                 if let subtitle { Text(subtitle).scaledFont(12).foregroundStyle(Theme.cream.opacity(0.65)) }
             }
-            c().frame(height: 180)
+            c()
+                // Axis labels and legends stay readable without crowding at accessibility sizes.
+                .dynamicTypeSize(...DynamicTypeSize.large)
+                .frame(height: 180)
         }
         .foregroundStyle(Theme.cream)
         .glassCard(radius: 26, padding: 14)
