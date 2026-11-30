@@ -127,7 +127,7 @@ enum AppLocalization {
 }
 
 /// Bundle.main's class after `AppLocalization.install()`.
-private final class AppLocalizedMainBundle: Bundle {
+private final class AppLocalizedMainBundle: Bundle, @unchecked Sendable {
     override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
         if let b = AppLocalization.lprojBundle {
             return b.localizedString(forKey: key, value: value, table: tableName)

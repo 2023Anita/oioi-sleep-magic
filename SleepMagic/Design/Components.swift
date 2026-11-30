@@ -49,7 +49,7 @@ struct MoonRing: View {
                 .rotationEffect(.degrees(360 * progress))
                 .opacity(progress > 0.02 ? 1 : 0)
             VStack(spacing: 2) {
-                if let score {
+                if score != nil {
                     CountingNumber(value: progress * 100, font: Theme.number(size * 0.34), color: Theme.goldLight)
                 } else {
                     Text("–").font(Theme.number(size * 0.3)).foregroundStyle(Theme.goldLight)
