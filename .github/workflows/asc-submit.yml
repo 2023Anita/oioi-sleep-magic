@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: "check | meta,shots,check | submit"
+        description: "check | cancel | meta,shots,check | submit"
         default: "check"
 
 jobs:

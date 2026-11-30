@@ -7,6 +7,7 @@ Steps (argv, comma separated):
   meta     version 1.0.0 (copyright, MANUAL release, build), categories, age rating, content rights,
            app-info + version localizations (en-US, ja, zh-Hans), review details
   shots    replace the 6.9" iPhone (APP_IPHONE_67) screenshots in every locale
+  cancel   cancel the open review submission (Remove from Review) and wait until editable
   submit   create a review submission with the version and submit it for review
 App Privacy, price and availability are set in the App Store Connect website (no public API for privacy).
 Release type is always MANUAL: nothing goes live without a human pressing Release.
@@ -99,7 +100,9 @@ def step_check(aid):
         sets = call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?include=appScreenshots")
         counts = {s["attributes"]["screenshotDisplayType"]: len(s["relationships"]["appScreenshots"].get("data") or []) for s in sets["data"]}
         states = [i["attributes"].get("assetDeliveryState", {}).get("state") for i in sets.get("included", [])]
-        print("VersionLoc", a["locale"], "desc", len(a.get("description") or ""), "kw", a.get("keywords"), "support", a.get("supportUrl"), "shots", counts, states)
+        want = META["locales"].get(a["locale"], {})
+        print("VersionLoc", a["locale"], "promo_matches", a.get("promotionalText") == want.get("promotionalText"),
+              "desc_matches", a.get("description") == want.get("description"), "desc", len(a.get("description") or ""), "kw", a.get("keywords"), "support", a.get("supportUrl"), "shots", counts, states)
     rd = call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail", quiet=True)
     print("ReviewDetail:", json.dumps((rd or {}).get("data", {}).get("attributes"), ensure_ascii=False)[:300] if rd and rd.get("data") else None)
     ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration", quiet=True)
@@ -250,6 +253,26 @@ def step_shots(aid):
             break
         time.sleep(6)
     print("Screenshots still processing:", [(l, f) for l, f, _ in pending])
+
+
+def step_cancel(aid):
+    """Remove the version from review: cancel the open review submission, wait until the version is editable."""
+    rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=10")
+    for s in rs["data"]:
+        st = s["attributes"]["state"]
+        print(f"ReviewSubmission {s['id']} state={st}")
+        if st in ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"):
+            r = call("PATCH", f"/v1/reviewSubmissions/{s['id']}", {"data": {"type": "reviewSubmissions", "id": s["id"],
+                     "attributes": {"canceled": True}}})
+            print("Cancel ->", r and r["data"]["attributes"]["state"])
+    for _ in range(40):
+        v = version(aid)
+        st = v["attributes"].get("appVersionState") or v["attributes"].get("appStoreState")
+        if st in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "READY_FOR_REVIEW"):
+            print("EDITABLE:", st)
+            return
+        time.sleep(15)
+    sys.exit("Version did not become editable in 10 minutes")
 
 
 def step_submit(aid):
