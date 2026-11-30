@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""App Store submission for OiOi Sleep Magic via the App Store Connect API.
+
+Reads appstore/metadata.json and appstore/screenshots/<locale>/*.png.
+Steps (argv, comma separated):
+  check    print app / version / build / localizations / review submission state
+  meta     version 1.0.0 (copyright, MANUAL release, build), categories, age rating, content rights,
+           app-info + version localizations (en-US, ja, zh-Hans), review details
+  shots    replace the 6.9" iPhone (APP_IPHONE_67) screenshots in every locale
+  submit   create a review submission with the version and submit it for review
+App Privacy, price and availability are set in the App Store Connect website (no public API for privacy).
+Release type is always MANUAL: nothing goes live without a human pressing Release.
+"""
+import base64, hashlib, json, os, sys, time
+import jwt, requests
+
+API = "https://api.appstoreconnect.apple.com"
+BUNDLE_ID = "com.oioiacademy.sleepmagic"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+META = json.load(open(os.path.join(ROOT, "appstore", "metadata.json")))
+FAILED = []
+
+
+def token():
+    p8 = os.environ["ASC_KEY_P8"]
+    if "BEGIN PRIVATE KEY" not in p8:
+        p8 = base64.b64decode(p8).decode()
+    now = int(time.time())
+    return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"},
+                      p8, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+
+
+S = requests.Session()
+TOKEN_AT = 0
+
+
+def call(method, path, body=None, ok=(200, 201, 204), quiet=False):
+    global TOKEN_AT
+    if time.time() - TOKEN_AT > 900:
+        S.headers["Authorization"] = "Bearer " + token()
+        TOKEN_AT = time.time()
+    r = S.request(method, API + path, json=body)
+    if r.status_code not in ok:
+        if not quiet:
+            print(f"ERROR {method} {path} -> {r.status_code}: {r.text[:2000]}")
+            FAILED.append(f"{method} {path} {r.status_code}")
+        return None
+    return r.json() if r.text else {}
+
+
+def app():
+    d = call("GET", f"/v1/apps?filter[bundleId]={BUNDLE_ID}")
+    a = d["data"][0]
+    print(f"App {a['attributes']['name']} id={a['id']} attrs={json.dumps(a['attributes'], ensure_ascii=False)}")
+    return a
+
+
+def version(aid):
+    d = call("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&limit=10")
+    for v in d["data"]:
+        st = v["attributes"].get("appVersionState") or v["attributes"].get("appStoreState")
+        print(f"Version {v['attributes']['versionString']} id={v['id']} state={st} release={v['attributes'].get('releaseType')}")
+    editable = [v for v in d["data"] if (v["attributes"].get("appVersionState") or v["attributes"].get("appStoreState"))
+                in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "READY_FOR_REVIEW",
+                    "WAITING_FOR_REVIEW", "IN_REVIEW")]
+    return (editable or d["data"])[0]
+
+
+def build(aid):
+    d = call("GET", f"/v1/builds?filter[app]={aid}&filter[version]={META['build']}&filter[preReleaseVersion.version]={META['version']}&limit=5")
+    if not d or not d["data"]:
+        sys.exit(f"Build {META['version']} ({META['build']}) not found")
+    b = d["data"][0]
+    print(f"Build {META['version']} ({META['build']}) id={b['id']} processing={b['attributes']['processingState']} "
+          f"encryption={b['attributes'].get('usesNonExemptEncryption')} expired={b['attributes'].get('expired')}")
+    return b
+
+
+def app_info(aid):
+    d = call("GET", f"/v1/apps/{aid}/appInfos")
+    for i in d["data"]:
+        print(f"AppInfo id={i['id']} attrs={json.dumps(i['attributes'])}")
+    for i in d["data"]:
+        if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) in ("PREPARE_FOR_SUBMISSION", "PREPARE_FOR_SUBMISSION".lower()):
+            return i
+    return d["data"][0]
+
+
+def step_check(aid):
+    v = version(aid)
+    build(aid)
+    vb = call("GET", f"/v1/appStoreVersions/{v['id']}/build", quiet=True)
+    print("Version build:", (vb or {}).get("data") and vb["data"]["attributes"]["version"])
+    info = app_info(aid)
+    for l in call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]:
+        print("AppInfoLoc", l["attributes"]["locale"], json.dumps({k: l["attributes"].get(k) for k in ("name", "subtitle", "privacyPolicyUrl")}, ensure_ascii=False))
+    for l in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]:
+        a = l["attributes"]
+        sets = call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?include=appScreenshots")
+        counts = {s["attributes"]["screenshotDisplayType"]: len(s["relationships"]["appScreenshots"].get("data") or []) for s in sets["data"]}
+        states = [i["attributes"].get("assetDeliveryState", {}).get("state") for i in sets.get("included", [])]
+        print("VersionLoc", a["locale"], "desc", len(a.get("description") or ""), "kw", a.get("keywords"), "support", a.get("supportUrl"), "shots", counts, states)
+    rd = call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail", quiet=True)
+    print("ReviewDetail:", json.dumps((rd or {}).get("data", {}).get("attributes"), ensure_ascii=False)[:300] if rd and rd.get("data") else None)
+    ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration", quiet=True)
+    print("AgeRating:", json.dumps(ar["data"]["attributes"]) if ar else None)
+    rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&limit=10")
+    for s in rs["data"]:
+        print(f"ReviewSubmission id={s['id']} {json.dumps(s['attributes'])}")
+
+
+def step_meta(aid):
+    v = version(aid)
+    vid = v["id"]
+    b = build(aid)
+    if b["attributes"]["processingState"] != "VALID":
+        sys.exit("Build is not VALID yet")
+    call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {
+        "versionString": META["version"], "copyright": META["copyright"], "releaseType": "MANUAL"}}})
+    call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    print("Version: versionString/copyright/MANUAL/build set")
+    call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {
+        "contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})
+    info = app_info(aid)
+    call("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": info["id"], "relationships": {
+        "primaryCategory": {"data": {"type": "appCategories", "id": META["primaryCategory"]}},
+        "secondaryCategory": {"data": {"type": "appCategories", "id": META["secondaryCategory"]}}}}})
+    print("Categories set")
+    # age rating: answer everything "none"/false; the app is a health & wellness topic app
+    ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
+    if ar:
+        attrs = {}
+        for k, val in ar["data"]["attributes"].items():
+            if k == "healthOrWellnessTopics":
+                attrs[k] = True
+            elif k in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"):
+                continue
+            elif isinstance(val, bool) or k in ("gambling", "unrestrictedWebAccess", "seventeenPlus", "lootBox", "messagingAndChat",
+                                                 "parentalControls", "userGeneratedContent", "advertising", "ageAssurance"):
+                attrs[k] = False
+            else:
+                attrs[k] = "NONE"
+        attrs.pop("seventeenPlus", None)
+        res = call("PATCH", f"/v1/ageRatingDeclarations/{ar['data']['id']}", {"data": {"type": "ageRatingDeclarations",
+                   "id": ar["data"]["id"], "attributes": attrs}})
+        print("Age rating:", json.dumps(res["data"]["attributes"]) if res else "FAILED")
+    # app info localizations
+    existing = {l["attributes"]["locale"]: l for l in call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]}
+    for loc, d in META["locales"].items():
+        attrs = {"name": d["name"], "subtitle": d["subtitle"], "privacyPolicyUrl": META["privacyPolicyUrl"]}
+        for attempt in (attrs, dict(attrs, name=META["fallbackName"])):
+            if loc in existing:
+                r = call("PATCH", f"/v1/appInfoLocalizations/{existing[loc]['id']}", {"data": {"type": "appInfoLocalizations",
+                         "id": existing[loc]["id"], "attributes": attempt}})
+            else:
+                r = call("POST", "/v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations",
+                         "attributes": dict(attempt, locale=loc), "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}}}})
+                if r:
+                    existing[loc] = r["data"]
+            if r:
+                print(f"AppInfoLoc {loc}: name={attempt['name']} subtitle={attempt['subtitle']}")
+                break
+            if attempt["name"] == META["fallbackName"]:
+                break
+            print(f"AppInfoLoc {loc}: retrying with fallback name {META['fallbackName']}")
+    # version localizations
+    vlocs = {l["attributes"]["locale"]: l for l in call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]}
+    for loc, d in META["locales"].items():
+        attrs = {"description": d["description"], "keywords": d["keywords"], "promotionalText": d["promotionalText"],
+                 "supportUrl": META["supportUrl"]}
+        if loc in vlocs:
+            r = call("PATCH", f"/v1/appStoreVersionLocalizations/{vlocs[loc]['id']}", {"data": {"type": "appStoreVersionLocalizations",
+                     "id": vlocs[loc]["id"], "attributes": attrs}})
+        else:
+            r = call("POST", "/v1/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations",
+                     "attributes": dict(attrs, locale=loc), "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+        print(f"VersionLoc {loc}: {'ok' if r else 'FAILED'}")
+    # review details
+    rv = META["review"]
+    rd = call("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail", quiet=True)
+    if rd and rd.get("data"):
+        r = call("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails",
+                 "id": rd["data"]["id"], "attributes": rv}})
+    else:
+        r = call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": rv,
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+    print("Review details:", "ok" if r else "FAILED")
+
+
+def upload(set_id, path):
+    data = open(path, "rb").read()
+    r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {
+        "fileName": os.path.basename(path), "fileSize": len(data)},
+        "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": set_id}}}}})
+    if not r:
+        return None
+    sid = r["data"]["id"]
+    for op in r["data"]["attributes"]["uploadOperations"]:
+        chunk = data[op["offset"]:op["offset"] + op["length"]]
+        hdrs = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+        u = requests.request(op["method"], op["url"], headers=hdrs, data=chunk)
+        if u.status_code >= 300:
+            print(f"ERROR upload chunk {path} -> {u.status_code} {u.text[:300]}")
+            FAILED.append(f"upload {path}")
+            return None
+    call("PATCH", f"/v1/appScreenshots/{sid}", {"data": {"type": "appScreenshots", "id": sid, "attributes": {
+        "uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    return sid
+
+
+def step_shots(aid):
+    v = version(aid)
+    vlocs = {l["attributes"]["locale"]: l for l in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
+    pending = []
+    for loc in META["locales"]:
+        if loc not in vlocs:
+            print(f"No version localization {loc}; run meta first")
+            continue
+        lid = vlocs[loc]["id"]
+        sets = call("GET", f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets?include=appScreenshots")
+        target = None
+        for s in sets["data"]:
+            if s["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67":
+                target = s
+        if target:
+            for old in target["relationships"]["appScreenshots"].get("data") or []:
+                call("DELETE", f"/v1/appScreenshots/{old['id']}")
+            set_id = target["id"]
+        else:
+            set_id = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {
+                "screenshotDisplayType": "APP_IPHONE_67"}, "relationships": {"appStoreVersionLocalization": {
+                "data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})["data"]["id"]
+        folder = os.path.join(ROOT, "appstore", "screenshots", loc)
+        for f in sorted(os.listdir(folder)):
+            sid = upload(set_id, os.path.join(folder, f))
+            print(f"Uploaded {loc}/{f} -> {sid}")
+            if sid:
+                pending.append((loc, f, sid))
+    for _ in range(40):
+        left = []
+        for loc, f, sid in pending:
+            st = call("GET", f"/v1/appScreenshots/{sid}")["data"]["attributes"].get("assetDeliveryState", {})
+            if st.get("state") not in ("COMPLETE", "FAILED"):
+                left.append((loc, f, sid))
+            elif st.get("state") == "FAILED":
+                print(f"ERROR screenshot {loc}/{f} FAILED: {st.get('errors')}")
+                FAILED.append(f"screenshot {loc}/{f}")
+        pending = left
+        if not pending:
+            break
+        time.sleep(6)
+    print("Screenshots still processing:", [(l, f) for l, f, _ in pending])
+
+
+def step_submit(aid):
+    v = version(aid)
+    vid = v["id"]
+    rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=10")
+    sub = None
+    for s in rs["data"]:
+        if s["attributes"]["state"] in ("READY_FOR_REVIEW",):
+            sub = s
+    if not sub:
+        r = call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                 "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+        if not r:
+            sys.exit("Could not create review submission")
+        sub = r["data"]
+    print(f"ReviewSubmission {sub['id']} state={sub['attributes']['state']}")
+    items = call("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion")
+    have = any(((i["relationships"].get("appStoreVersion") or {}).get("data") or {}).get("id") == vid for i in items["data"])
+    if not have:
+        r = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+        if not r:
+            sys.exit("Could not add the version to the review submission (see error above)")
+    r = call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"],
+             "attributes": {"submitted": True}}})
+    if r:
+        print(f"SUBMITTED: reviewSubmission {sub['id']} state={r['data']['attributes']['state']}")
+    time.sleep(10)
+    version(aid)
+
+
+if __name__ == "__main__":
+    steps = (sys.argv[1] if len(sys.argv) > 1 else "check").split(",")
+    a = app()
+    for s in steps:
+        print(f"===== {s} =====")
+        globals()["step_" + s.strip()](a["id"])
+    if FAILED:
+        print("FAILED calls:", FAILED)
+        sys.exit(1)

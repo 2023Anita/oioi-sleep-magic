@@ -1,0 +1,53 @@
+{
+  "version": "1.0.0",
+  "build": "3",
+  "copyright": "2026 Lixin Yin",
+  "primaryCategory": "HEALTH_AND_FITNESS",
+  "secondaryCategory": "LIFESTYLE",
+  "privacyPolicyUrl": "https://2023anita.github.io/oioi-sleep-magic/privacy.html",
+  "supportUrl": "https://2023anita.github.io/oioi-sleep-magic/support.html",
+  "fallbackName": "OiOi Sleep Magic",
+  "review": {
+    "contactFirstName": "Lixin",
+    "contactLastName": "Yin",
+    "contactPhone": "+86 17766380822",
+    "contactEmail": "ylx3020129@gmail.com",
+    "demoAccountRequired": false,
+    "notes": "No login or account is required; there is no server and the app makes no network requests.\n\nWhat the app does: with the user's permission it reads Apple Health (HealthKit) data - sleep analysis, steps, exercise time, time in daylight, resting heart rate, HRV, respiratory rate, sleeping wrist temperature, blood oxygen and date of birth - read only, never writes. Everything is calculated on the device and turned into one plain-language sentence a day. Every sentence has a \"Why am I saying this?\" sheet showing the numbers, the threshold and the published source (NSF, AASM/SRS, WHO, AHA, etc.).\n\nHow to review: open the app, follow the short onboarding and allow Health access. If the review device has no Health data, the app shows friendly empty states (cards without data are hidden). To see content, add sample sleep data in the Health app (Browse > Sleep > Add Data, e.g. 23:30-07:00) and some steps, then reopen the app or pull to refresh. Settings > Reminders schedules local notifications only (bedtime \"Moonrise\", morning card, Sunday weekly); notifications never contain health numbers.\n\nThis is a lifestyle and wellness app. It is not a medical device and does not diagnose, treat or prevent any condition; blood oxygen and wrist temperature are shown for general wellness only, labelled \"not for medical use\". No data is collected, no analytics, no ads, no tracking.\n\nContact: Lixin Yin, ylx3020129@gmail.com, +86 17766380822."
+  },
+  "locales": {
+    "en-US": {
+      "name": "OiOi Sleep Magic",
+      "subtitle": "One sleep sentence a day",
+      "promotionalText": "Your Apple Health sleep and activity, turned into one plain-language sentence a day by OiOi, a capybara sleep butler. Every sentence shows its reasons.",
+      "keywords": "sleep,capybara,bedtime,routine,steps,wellness,moon,rest,widget,habit,diary,daylight,rhythm",
+      "description": "OiOi Sleep Magic reads the sleep and activity data already in Apple Health and turns it into one friendly, plain-language sentence a day, told by OiOi, a capybara sleep butler.\n\nNo guessing: every sentence comes with a \"Why am I saying this?\" sheet that shows your numbers, the threshold used and where it comes from (for example the National Sleep Foundation, AASM/SRS or WHO), or a comparison with your own usual. Where we use a rule of our own, it is clearly labelled as one.\n\nWHAT YOU GET\n- Today: one sentence about last night, a Moonlight charge ring and simple cards for sleep time, sleep stages, regularity, steps, exercise and daylight\n- Trends: your last 7 or 28 days at a glance\n- Weekly: this week's moons in one view, ready to share\n- A Home Screen widget\n- Gentle local reminders: Moonrise before bedtime, Today's card in the morning, This week's moons on Sunday. Reminders never show health numbers.\n- English, Japanese and Simplified Chinese\n\nPRIVATE BY DESIGN\n- Everything is calculated on your iPhone\n- No account, no sign-up, no servers, no analytics, no ads, no tracking\n- Reads Apple Health only with your permission and never writes to it\n- Data Not Collected\n\nWorks best with Apple Watch sleep tracking. Cards without data are simply hidden.\n\nPLEASE NOTE\nOiOi Sleep Magic is a lifestyle and wellness app. It is not a medical device and does not diagnose, treat or prevent any condition. Blood oxygen and wrist temperature, where shown, are for general wellness only. If you have concerns about your sleep or health, please talk to a doctor.\n\nCreated by Lixin Yin."
+    },
+    "ja": {
+      "name": "OiOi ねむりの魔法",
+      "subtitle": "毎朝ひとこと、睡眠のおはなし",
+      "promotionalText": "Apple ヘルスケアの睡眠と活動のデータを、カピバラのねむり執事 OiOi が毎日ひとことのやさしい言葉に。どのひとことにも理由と出典つき。",
+      "keywords": "睡眠,ねむり,カピバラ,就寝,生活リズム,歩数,ウィジェット,習慣,月,休息",
+      "description": "OiOi ねむりの魔法は、Apple ヘルスケアにある睡眠と活動のデータを読み取り、毎日ひとことのやさしい言葉にしてお届けします。語り手はカピバラのねむり執事、OiOi です。\n\n当てずっぽうはしません。どのひとことにも「どうしてそう言うの？」がついていて、あなたの数字、使った基準、その出典（米国睡眠財団 NSF、AASM/SRS、WHO など）、またはあなたのふだんとの比較を確認できます。独自のルールを使うときは、そうはっきり表示します。\n\nできること\n・きょう：ゆうべの睡眠についてのひとこと、月光チャージのリング、睡眠時間・睡眠段階・規則正しさ・歩数・運動・日光のカード\n・トレンド：7日間／28日間をひと目で\n・週報：今週の月をひとつの画面に。シェアもできます\n・ホーム画面ウィジェット\n・やさしいリマインダー（端末内の通知のみ）：おやすみ前の「月がのぼる」、朝の「きょうのカード」、日曜の「今週の月」。通知に健康の数字は表示しません\n・日本語・英語・簡体字中国語\n\nプライバシー\n・計算はすべて iPhone の中で行います\n・アカウント登録なし、サーバーなし、解析・広告・トラッキングなし\n・許可された Apple ヘルスケアのデータを読み取るだけで、書き込みはしません\n・データの収集なし\n\nApple Watch で睡眠を記録すると、より多くのカードが表示されます。データのない項目は表示されません。\n\nご注意\nOiOi ねむりの魔法は生活・ウェルネス向けのアプリです。医療機器ではなく、病気の診断・治療・予防を目的としたものではありません。血中酸素や手首の温度は一般的なウェルネスの参考としてのみ表示します。睡眠や健康に不安があるときは、医師にご相談ください。\n\n制作：Lixin Yin"
+    },
+    "zh-Hans": {
+      "name": "OiOi 睡眠魔法师",
+      "subtitle": "每天一句话，读懂你的睡眠",
+      "promotionalText": "把 Apple 健康里的睡眠和活动数据，变成每天一句大白话，由水豚睡眠管家 OiOi 讲给你听。每一句都附上理由和出处。",
+      "keywords": "睡眠,水豚,作息,早睡,步数,小组件,习惯,月亮,休息,日光,规律,睡眠日记",
+      "description": "OiOi 睡眠魔法师读取 Apple 健康里已有的睡眠和活动数据，每天把它变成一句好懂的大白话，由水豚睡眠管家 OiOi 讲给你听。\n\n不瞎猜：每一句话下面都有「为什么这么说」，可以看到你的数字、所用的标准和出处（例如美国国家睡眠基金会 NSF、AASM/SRS、WHO），或者是和你自己平时的比较。用到我们自定的规则时，会明确标注。\n\n你会得到\n· 今天：一句关于昨晚的话、月光充能环，以及睡眠时长、睡眠分期、作息规律、步数、运动、日光等卡片\n· 趋势：近 7 天 / 28 天一目了然\n· 周报：这一周的月亮放在一张图里，可以分享\n· 主屏幕小组件\n· 温柔的本地提醒：睡前「月亮升起」、早上「今日卡出炉」、周日「这一周的月亮」。通知里不显示任何健康数字\n· 支持简体中文、英文、日文\n\n隐私\n· 所有计算都在你的 iPhone 上完成\n· 无需注册账号，无服务器，无统计分析，无广告，不追踪\n· 经你授权只读取 Apple 健康数据，从不写入\n· 不收集任何数据\n\n配合 Apple Watch 记录睡眠效果最好；没有数据的卡片会自动隐藏。\n\n请注意\nOiOi 睡眠魔法师是一款生活方式与健康习惯类 App，不是医疗器械，不用于诊断、治疗或预防任何疾病。血氧和手腕温度仅作一般健康参考。如果你对自己的睡眠或健康有担心，请咨询医生。\n\n制作：Lixin Yin"
+    }
+  },
+  "screenshots": [
+    "today",
+    "why",
+    "trends",
+    "weekly",
+    "reminders"
+  ],
+  "screenshotLocales": {
+    "en-US": "en",
+    "ja": "ja",
+    "zh-Hans": "zh-Hans"
+  }
+}
