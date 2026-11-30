@@ -5,7 +5,7 @@ struct TodayView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Binding var showSettings: Bool
+    var openSettings: () -> Void
 
     @State private var why: WhyItem?
     // Opening animation state (see design/today_anim.html).
@@ -19,10 +19,12 @@ struct TodayView: View {
     @State private var hillRise: [Double] = [0, 0, 0]
     @State private var stars: Double = 0
     @State private var cardsShown = false
-    @State private var roll: Double = 0
+    @State private var poke = 0
     @State private var sparkle = false
+    @State private var celebrating = false
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 0) {
                 hero
@@ -39,24 +41,30 @@ struct TodayView: View {
                     }
                     NoticeFooter(notices: model.notices)
                         .padding(.bottom, 24)
+                        .id("bottom")
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, -120)
             }
         }
         .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 20) }
+        .onChange(of: model.hasLoadedOnce) { _, loaded in
+            guard loaded, Demo.scrollToBottom else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { proxy.scrollTo("bottom", anchor: .bottom) }
+        }
+        }
         .background(WashiBackground())
         .ignoresSafeArea(edges: .top)
         .refreshable {
+            poke += 1          // the capybara hops and yawns/waves while it refreshes
             await model.refresh(context: context)
-            if !reduceMotion {
-                withAnimation(.spring(response: 0.9, dampingFraction: 0.7)) { roll += 360 }
-            }
         }
         .overlay(Theme.deepNight.opacity(fade).ignoresSafeArea().allowsHitTesting(false))
         .sheet(item: $why) { WhySheet(item: $0).environmentObject(model) }
         .onAppear { if model.hasLoadedOnce { runOpening() } }
         .onChange(of: model.hasLoadedOnce) { _, loaded in if loaded { runOpening() } }
+        .task { await demoHooks() }
     }
 
     // MARK: Hero
@@ -86,16 +94,16 @@ struct TodayView: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     (Text("OiOi ").foregroundStyle(Theme.gold).fontWeight(.bold) + Text(LS("Sleep Magic")))
-                        .font(.system(size: 13))
+                        .scaledFont(13)
                         .tracking(1)
                         .shadow(color: .black.opacity(0.45), radius: 3, y: 1)
                     Text(Presentation.dateTitle(model.now))
-                        .font(.system(size: 26, weight: .bold))
+                        .scaledFont(26, .bold)
                         .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
                 }
                 .foregroundStyle(Theme.cream)
                 Spacer()
-                Button { showSettings = true } label: { Seal() }
+                Button { openSettings() } label: { Seal() }
                     .accessibilityLabel(LS("Settings"))
             }
             .padding(.horizontal, 22)
@@ -122,7 +130,7 @@ struct TodayView: View {
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 8) {
                 Text(shownLine)
-                    .font(.system(size: 17, weight: .bold))
+                    .scaledFont(17, .bold)
                     .foregroundStyle(Theme.cream)
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -135,8 +143,9 @@ struct TodayView: View {
         }
         .glassCard()
         .overlay(alignment: .topTrailing) {
-            PoseView(pose: model.pose, height: 64, roll: roll)
-                .offset(x: -6, y: -46)
+            CapyView(pose: celebrating ? .cheer : model.pose, height: 84,
+                     fx: celebrating ? .fireflies : (model.pose == .tuck ? .zzz : .none), poke: poke)
+                .offset(x: -4, y: -66)
         }
         .opacity(scoreShown ? 1 : 0)
         .offset(y: scoreShown ? 0 : 40)
@@ -147,10 +156,10 @@ struct TodayView: View {
     private func hillsCard(_ n: NightSummary, _ p: HillProfile) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(LS("Last night's hills")).font(.system(size: 15, weight: .bold))
+                Text(LS("Last night's hills")).scaledFont(15, .bold)
                 Spacer()
                 Text("\(Presentation.clock(p.start)) → \(Presentation.clock(p.end))")
-                    .font(.system(size: 13)).foregroundStyle(Theme.cream.opacity(0.7))
+                    .scaledFont(13).foregroundStyle(Theme.cream.opacity(0.7))
             }
             HillsView(profile: p, rise: hillRise, stars: stars)
                 .frame(height: 96)
@@ -180,7 +189,7 @@ struct TodayView: View {
             LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
                       alignment: .leading, spacing: 4) { legendItems(items) }
         }
-        .font(.system(size: 11))
+        .scaledFont(11)
         .foregroundStyle(Theme.cream.opacity(0.85))
     }
 
@@ -226,7 +235,7 @@ struct TodayView: View {
         if let dl = d.daylightMinutes {
             let isToday = d.daylightDay.map { Calendar.current.isDate($0, inSameDayAs: d.day) } ?? false
             out.append(CardSpec(id: "sun", title: isToday ? LS("Daylight today") : LS("Daylight yesterday"),
-                                value: "\(Int(dl.rounded()))", unit: LS("min"), insight: model.insight(d.daylight), art: "SpotSun"))
+                                value: "\(Int(dl.rounded()))", unit: LS("min"), insight: model.insight(d.daylight), art: "PoseSunbathe"))
         }
         if let n = d.night, let eff = n.efficiency {
             out.append(CardSpec(id: "eff", title: LS("Sleep efficiency"), value: "\(Int((eff * 100).rounded()))", unit: "%",
@@ -239,7 +248,7 @@ struct TodayView: View {
         }
         if let ex = d.exerciseWeekMinutes {
             out.append(CardSpec(id: "ex", title: LS("Exercise, last 7 days"), value: "\(Int(ex.rounded()))", unit: LS("min"),
-                                insight: model.insight(d.exercise)))
+                                insight: model.insight(d.exercise), art: "PoseWalk"))
         }
         if let rhr = d.restingHRRecent {
             out.append(CardSpec(id: "rhr", title: LS("Resting heart rate"), value: "\(Int(rhr.rounded()))", unit: "bpm",
@@ -283,26 +292,26 @@ struct TodayView: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(s.title)
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundStyle(Theme.cream.opacity(0.8))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(s.value).font(Theme.number(26)).foregroundStyle(Theme.cream)
+                    Text(s.value).scaledFont(26, .bold, design: .rounded, max: 1.35).foregroundStyle(Theme.cream)
                     if !s.unit.isEmpty {
-                        Text(s.unit).font(.system(size: 13)).foregroundStyle(Theme.cream.opacity(0.8))
+                        Text(s.unit).scaledFont(13).foregroundStyle(Theme.cream.opacity(0.8))
                     }
                 }
                 if let i = s.insight {
                     Text(i.line)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundStyle(Theme.gold)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                 } else if let c = s.caption {
                     Text(c)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundStyle(Theme.cream.opacity(0.6))
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
@@ -331,12 +340,11 @@ struct TodayView: View {
     private func bodyCard(_ b: Insight, _ d: DailyReport) -> some View {
         Button { why = .insight(b) } label: {
             HStack(alignment: .top, spacing: 12) {
-                Image(b.result.state == "B1.different" ? "PoseWake" : "PoseStretch")
-                    .resizable().scaledToFit().frame(width: 54, height: 64)
-                    .accessibilityHidden(true)
+                CapyView(pose: b.result.state == "B1.different" ? .tilt : .idle, height: 70)
+                    .frame(width: 58)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(LS("Body signals")).font(.system(size: 13)).foregroundStyle(Theme.cream.opacity(0.8))
-                    Text(b.line).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.cream)
+                    Text(LS("Body signals")).scaledFont(13).foregroundStyle(Theme.cream.opacity(0.8))
+                    Text(b.line).scaledFont(15, .semibold).foregroundStyle(Theme.cream)
                         .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                     WhyLink()
                 }
@@ -354,20 +362,38 @@ struct TodayView: View {
     private var emptyCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Image("PoseSleep").resizable().scaledToFit().frame(width: 86).accessibilityHidden(true)
+                CapyView(pose: model.restingPose, height: 96, fx: model.restingPose == .tuck ? .zzz : .stars)
+                    .frame(width: 110)
                 Text(LS("No sleep data yet"))
-                    .font(.system(size: 18, weight: .bold))
+                    .scaledFont(18, .bold)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(HealthService.isAvailable
                  ? LS("Wear your Apple Watch to bed, or turn on Sleep in the Health app. If you skipped a permission, you can allow it in Settings → Health → Data Access & Devices → OiOi Sleep Magic.")
                  : LS("Apple Health is not available on this device."))
-                .font(.system(size: 14))
+                .scaledFont(14)
                 .foregroundStyle(Theme.cream.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(Theme.cream)
         .glassCard()
         .onAppear { fade = 0; scoreShown = true; cardsShown = true }
+    }
+
+    // MARK: Debug demo (screenshots / recording); no-ops in Release
+
+    private func demoHooks() async {
+        guard Demo.active else { return }
+        if Demo.screen == "why" {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if let i = model.insight(model.daily?.sleepDuration) { why = .insight(i) }
+        }
+        if Demo.autoTap {
+            for delay in [5.2, 2.6, 2.6] {
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                poke += 1
+            }
+        }
     }
 
     // MARK: Opening animation (~2 s)
@@ -404,9 +430,9 @@ struct TodayView: View {
             }
             typed = .max
             if met {
-                withAnimation(.easeIn(duration: 0.4)) { sparkle = true }
+                withAnimation(.easeIn(duration: 0.4)) { sparkle = true; celebrating = true }
                 try? await Task.sleep(nanoseconds: 2_600_000_000)
-                withAnimation(.easeOut(duration: 0.8)) { sparkle = false }
+                withAnimation(.easeOut(duration: 0.8)) { sparkle = false; celebrating = false }
             }
         }
     }

@@ -149,3 +149,27 @@ Note: experts have no consensus on deep-sleep percentage, so we only compare wit
 - This app is for healthy-lifestyle reference only and does not diagnose or treat any condition. Talk to a doctor before making medical decisions.
 - Blood oxygen, wrist temperature and similar readings come from Apple Watch and are not for medical use.
 - Everything is calculated on your iPhone. Your health data is never uploaded.
+
+## 7. Reminders (local notifications, new in build 3)
+Rules: scheduled on the iPhone only, no network, no voice, only the default notification sound; respects Focus (normal interruption level, not time-sensitive). At most 1 notification per day per type, 4 lines rotating without repeats. They show on the lock screen, so a notification **never contains a health number**, never gives medical advice and never nags.
+
+**N1 · Moonrise** · When: 30/45/60 minutes before a target bedtime (set by hand, or “Auto” = average time you fell asleep over the last 14 nights, 23:00 without data). On by default only if the user says yes on the last onboarding step. · Capybara: lantern
+
+1. The moon is up. I’ve brought my little lantern to walk you toward bed.
+2. Time to plug yourself in. Put the phone down; your blanket is already warm.
+3. Soft moonlight tonight. Let the day wind down slowly.
+4. My lantern is lit: you did plenty today. The rest can wait until tomorrow.
+
+**N2 · Today’s card is ready** · When: a time the user picks (default 08:00), off by default. · Capybara: waving hello
+
+1. Good morning! Today’s card is out of the oven. Come see what I wrote.
+2. A new day, a new line. I’m waiting for you in the app.
+3. Today’s card is fresh and warm. Take a peek while it’s hot.
+4. The sun is up, and so is your card for today.
+
+**N3 · This week’s moons** · When: Sundays at 20:00, off by default. · Capybara: reading in bed
+
+1. All of this week’s moons are lined up. Come take a look at your week.
+2. Your weekly card is painted. I made tea while you flip through it.
+3. Another week done. A small round of applause for you, then a look at the moons.
+4. A new week is almost here. Let’s say good night to this week’s moons first.

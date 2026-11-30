@@ -48,18 +48,25 @@ struct MoonRing: View {
                 .offset(y: -(size - line) / 2)
                 .rotationEffect(.degrees(360 * progress))
                 .opacity(progress > 0.02 ? 1 : 0)
-            VStack(spacing: 2) {
+            // Number with the label underneath, both kept inside the inner circle in every language.
+            let inner = size - line * 2
+            VStack(spacing: 0) {
                 if score != nil {
-                    CountingNumber(value: progress * 100, font: Theme.number(size * 0.34), color: Theme.goldLight)
+                    CountingNumber(value: progress * 100, font: Theme.number(size * 0.32), color: Theme.goldLight)
                 } else {
                     Text("–").font(Theme.number(size * 0.3)).foregroundStyle(Theme.goldLight)
                 }
                 Text(label)
-                    .font(.system(size: max(10, size * 0.095)))
-                    .foregroundStyle(Theme.cream.opacity(0.75))
-                    .lineLimit(1)
+                    .font(.system(size: max(9, size * 0.08), weight: .medium))
+                    .foregroundStyle(Theme.cream.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.7)
+                    .frame(maxWidth: inner * 0.72)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(width: inner * 0.8, height: inner * 0.8)
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
@@ -102,54 +109,6 @@ struct Sparkles: View {
             }
         }
         .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-/// The capybara in one of its poses, breathing gently; crossfades when the pose changes.
-struct PoseView: View {
-    var pose: CapyPose
-    var height: CGFloat
-    var roll: Double = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { ctx in
-            let t = ctx.date.timeIntervalSinceReferenceDate
-            let speed = pose == .sleep ? 2.2 : 3.2
-            let br = reduceMotion ? 1 : 1 + 0.015 * sin(t * speed)
-            ZStack {
-                ForEach(CapyPose.allCases, id: \.self) { p in
-                    Image(p.imageName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: height)
-                        .opacity(p == pose ? 1 : 0)
-                }
-            }
-            .scaleEffect(x: 2 - br, y: br, anchor: .bottom)
-            .rotationEffect(.degrees(roll))
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: pose)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// A moon whose lit part shows how full a night was (0…1).
-struct MoonPhase: View {
-    var fraction: Double
-    var size: CGFloat = 40
-
-    var body: some View {
-        ZStack {
-            Circle().fill(Color(hex: 0xFBE5A6))
-            Circle()
-                .fill(Color(hex: 0x24325E))
-                .offset(x: -size * CGFloat(min(1, max(0, fraction))))
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .shadow(color: Color(hex: 0xFBE5A6, opacity: 0.35 * fraction), radius: 6)
         .accessibilityHidden(true)
     }
 }
@@ -245,7 +204,7 @@ struct NoticeFooter: View {
                 }
             }
         }
-        .font(.system(size: 11))
+        .scaledFont(11)
         .foregroundStyle(Theme.cream.opacity(0.55))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 6)
@@ -257,9 +216,9 @@ struct WhyLink: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(LS("Why am I saying this?"))
-            Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+            Image(systemName: "chevron.right").scaledFont(10, .semibold)
         }
-        .font(.system(size: 12))
+        .scaledFont(12)
         .foregroundStyle(Theme.link)
     }
 }

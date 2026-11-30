@@ -28,6 +28,43 @@ enum Demo {
         #endif
     }
 
+    /// Which screen the demo opens ("today", "trends", "weekly", "settings", "reminders",
+    /// "why", "onboarding", "widget").
+    static var screen: String {
+        #if DEBUG
+        return DemoMode.isActive ? DemoMode.screen : ""
+        #else
+        return ""
+        #endif
+    }
+
+    /// Scroll the opened screen to its end (QA of bottom insets).
+    static var scrollToBottom: Bool {
+        #if DEBUG
+        return DemoMode.isActive && DemoMode.scrollToBottom
+        #else
+        return false
+        #endif
+    }
+
+    /// Onboarding page to open in the demo.
+    static var onboardingPage: Int {
+        #if DEBUG
+        return DemoMode.onboardingPage
+        #else
+        return 0
+        #endif
+    }
+
+    /// Demo taps the capybara a couple of times (screen recording).
+    static var autoTap: Bool {
+        #if DEBUG
+        return DemoMode.isActive && DemoMode.autoTap
+        #else
+        return false
+        #endif
+    }
+
     static func snapshot() -> HealthSnapshot? {
         #if DEBUG
         return DemoMode.isActive ? DemoMode.snapshot() : nil

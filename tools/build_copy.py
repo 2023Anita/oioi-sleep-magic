@@ -39,7 +39,9 @@ PLACEHOLDERS = {
            "SRI": "sri", "変化": "change", "時間差": "hours", "分": "minutes", "歩数": "steps",
            "距離": "distance", "指標": "metric", "数値": "value"},
 }
-PREFIX = re.compile(r"^(S\d|R\d|A\d|B\d|H\d)\s*[-·・]\s*")
+PREFIX = re.compile(r"^(S\d|R\d|A\d|B\d|H\d|N\d)\s*[-·・]\s*")
+# Section 7: local-notification reminders, in this order.
+REMINDERS = ["bedtime", "morning", "weekly"]
 
 
 def convert(text, lang):
@@ -53,14 +55,29 @@ def convert(text, lang):
 
 def parse(lang):
     lines = (SRC / f"{lang}.md").read_text(encoding="utf-8").splitlines()
-    states, notices = [], []
+    states, notices, reminders = [], [], []
     cur = None
     in_notices = False
+    in_reminders = False
     for raw in lines:
         s = raw.strip()
         if s.startswith("## "):
-            in_notices = s.startswith("## 6") or "固定" in s or "Fixed notices" in s
+            in_reminders = s.startswith("## 7") or s.startswith("## 七")
+            in_notices = not in_reminders and (s.startswith("## 6") or "固定" in s or "Fixed notices" in s)
             cur = None
+            continue
+        if in_reminders:
+            m = re.match(r"^\*\*(.+?)\*\*", s)
+            if m:
+                cur = {"title": PREFIX.sub("", m.group(1).strip()), "lines": []}
+                reminders.append(cur)
+                continue
+            m = re.match(r"^(\d+)\.\s+(.*)$", s)
+            if m and cur is not None:
+                text = m.group(2).strip()
+                if re.search(r"[0-9０-９{}]", text):
+                    raise SystemExit(f"[{lang}] reminder lines must not contain numbers or placeholders: {text}")
+                cur["lines"].append(text)
             continue
         if in_notices:
             if s.startswith("- "):
@@ -86,13 +103,16 @@ def parse(lang):
             raise SystemExit(f"[{lang}] state '{st['title']}' has {len(st['lines'])} lines, expected 4")
     if len(notices) != 3:
         raise SystemExit(f"[{lang}] expected 3 fixed notices, found {len(notices)}")
+    if len(reminders) != len(REMINDERS) or any(len(r["lines"]) != 4 for r in reminders):
+        raise SystemExit(f"[{lang}] expected 3 reminder types with 4 lines each in section 7")
     out = {}
     for sid, st in zip(STATES, states):
         d = {"title": st["title"], "lines": st["lines"]}
         if st["note"]:
             d["note"] = st["note"]
         out[sid] = d
-    return {"states": out, "notices": notices}
+    return {"states": out, "notices": notices,
+            "reminders": {k: {"title": r["title"], "lines": r["lines"]} for k, r in zip(REMINDERS, reminders)}}
 
 
 def build():

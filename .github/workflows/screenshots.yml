@@ -1,14 +1,26 @@
 name: Demo screenshots (simulator, Debug only)
 
+# QA captures with the Debug-only demo data (-SMDemo 1). Release builds contain no demo code.
+#   big/   6.9" iPhone, 3 languages, every screen incl. scrolled ends, Why sheet, widget,
+#          empty states (no HealthKit data) and all onboarding pages
+#   small/ smallest supported iPhone (SE 3rd gen or 16e), 3 languages
+#   axl/   6.9" iPhone at accessibility-extra-large Dynamic Type
+#   video/ ≤15 s recording of the Today opening, idle/blink and two taps on the capybara
+
 on:
   workflow_dispatch:
+    inputs:
+      sets:
+        description: "big,small,axl,video"
+        default: "big,small,axl,video"
 
 jobs:
   capture:
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 100
     env:
       BUNDLE_ID: com.oioiacademy.sleepmagic
+      SETS: ${{ github.event.inputs.sets || 'big,small,axl,video' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,48 +51,111 @@ jobs:
           test -d build/DerivedData/Build/Products/Debug-iphonesimulator/SleepMagic.app
           codesign --force --deep --sign - --timestamp=none build/DerivedData/Build/Products/Debug-iphonesimulator/SleepMagic.app
 
-      - name: Boot a 6.9-inch iPhone simulator
+      - name: Create simulators
         run: |
-          DT=""
-          for name in "iPhone 17 Pro Max" "iPhone 16 Pro Max"; do
-            id=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;n=sys.argv[1];print(next((d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['name']==n),''))" "$name")
-            if [ -n "$id" ]; then DT="$id"; echo "Using $name"; break; fi
-          done
-          test -n "$DT"
           RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS'];r.sort(key=lambda x:[int(p) for p in x['version'].split('.')]);print(r[-1]['identifier'])")
-          UDID=$(xcrun simctl create SM69 "$DT" "$RT")
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl ui "$UDID" appearance dark
-          xcrun simctl install "$UDID" build/DerivedData/Build/Products/Debug-iphonesimulator/SleepMagic.app
-          xcrun simctl launch "$UDID" "$BUNDLE_ID" -SMDemo 1 -SMScreen today || true
-          sleep 15
-          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+          echo "Runtime $RT"
+          make_dev () {   # $1 = env var name, then device names to try in order
+            var=$1; shift
+            for name in "$@"; do
+              id=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;n=sys.argv[1];print(next((d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['name']==n),''))" "$name")
+              [ -z "$id" ] && continue
+              if udid=$(xcrun simctl create "$var" "$id" "$RT" 2>/dev/null); then
+                echo "$var=$udid" >> "$GITHUB_ENV"; echo "$var: $name ($udid)"; echo "${var}_NAME=$name" >> "$GITHUB_ENV"; return 0
+              fi
+            done
+            echo "::warning::no device for $var"
+          }
+          make_dev BIG "iPhone 17 Pro Max" "iPhone 16 Pro Max"
+          make_dev SMALL "iPhone SE (3rd generation)" "iPhone 16e" "iPhone SE (2nd generation)" "iPhone 17"
 
       - name: Capture
         run: |
-          mkdir -p shots
-          for lang in zh-Hans en ja; do
+          APP=build/DerivedData/Build/Products/Debug-iphonesimulator/SleepMagic.app
+          boot () {
+            xcrun simctl boot "$1" || true
+            xcrun simctl bootstatus "$1" -b
+            xcrun simctl ui "$1" appearance dark
+            xcrun simctl install "$1" "$APP"
+            xcrun simctl status_bar "$1" override --time "7:12" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+              --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+            xcrun simctl launch "$1" "$BUNDLE_ID" -SMDemo 1 -SMScreen today || true
+            sleep 12
+            xcrun simctl terminate "$1" "$BUNDLE_ID" || true
+          }
+          # shot UDID DIR LANG NAME WAIT [launch args…]
+          shot () {
+            udid=$1; dir=$2; lang=$3; name=$4; wait=$5; shift 5
             case $lang in en) locale=en_US ;; zh-Hans) locale=zh_Hans_CN ;; ja) locale=ja_JP ;; esac
-            for screen in today trends weekly; do
-              xcrun simctl status_bar "$UDID" override --time "7:12" --dataNetwork wifi --wifiMode active --wifiBars 3 \
-                --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
-              out="shots/${lang}_${screen}.png"
-              for attempt in 1 2 3; do
-                xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-                sleep 1
-                xcrun simctl launch "$UDID" "$BUNDLE_ID" -SMDemo 1 -SMScreen "$screen" -AppleLanguages "($lang)" -AppleLocale "$locale"
-                sleep $((8 + attempt * 4))
-                xcrun simctl io "$UDID" screenshot --type=png "$out"
-                size=$(stat -f%z "$out")
-                if [ "$size" -gt 300000 ]; then break; fi
-                echo "::warning::${lang}_${screen} looked blank (${size} bytes), retrying"
-              done
-              echo "captured ${lang}_${screen} ($(stat -f%z "$out") bytes)"
+            mkdir -p "shots/$dir"
+            out="shots/$dir/${lang}_${name}.png"
+            for attempt in 1 2 3; do
+              xcrun simctl terminate "$udid" "$BUNDLE_ID" 2>/dev/null || true
+              sleep 1
+              xcrun simctl launch "$udid" "$BUNDLE_ID" -SMDemo 1 "$@" -AppleLanguages "($lang)" -AppleLocale "$locale" >/dev/null
+              sleep $((wait + (attempt - 1) * 4))
+              xcrun simctl io "$udid" screenshot --type=png "$out" 2>/dev/null
+              size=$(stat -f%z "$out")
+              if [ "$size" -gt 90000 ]; then break; fi
+              echo "::warning::$out looked blank (${size} bytes), retrying"
             done
-          done
-          ls -la shots
+            echo "captured $out ($(stat -f%z "$out") bytes)"
+          }
+          screens () {   # UDID DIR LANG LIST
+            udid=$1; dir=$2; lang=$3; list=$4
+            for s in $list; do
+              case $s in
+                today)          shot "$udid" "$dir" "$lang" today 9 -SMScreen today ;;
+                today_bottom)   shot "$udid" "$dir" "$lang" today_bottom 10 -SMScreen today -SMScroll bottom ;;
+                trends)         shot "$udid" "$dir" "$lang" trends 7 -SMScreen trends ;;
+                trends_bottom)  shot "$udid" "$dir" "$lang" trends_bottom 9 -SMScreen trends -SMScroll bottom ;;
+                weekly)         shot "$udid" "$dir" "$lang" weekly 8 -SMScreen weekly ;;
+                weekly_bottom)  shot "$udid" "$dir" "$lang" weekly_bottom 10 -SMScreen weekly -SMScroll bottom ;;
+                settings)       shot "$udid" "$dir" "$lang" settings 6 -SMScreen settings ;;
+                settings_bottom) shot "$udid" "$dir" "$lang" settings_bottom 8 -SMScreen settings -SMScroll bottom ;;
+                reminders)      shot "$udid" "$dir" "$lang" reminders 7 -SMScreen reminders ;;
+                why)            shot "$udid" "$dir" "$lang" why 9 -SMScreen why ;;
+                widget)         shot "$udid" "$dir" "$lang" widget 6 -SMScreen widget ;;
+                empty_today)    shot "$udid" "$dir" "$lang" empty_today 7 -SMScreen today -SMEmpty 1 ;;
+                empty_trends)   shot "$udid" "$dir" "$lang" empty_trends 6 -SMScreen trends -SMEmpty 1 ;;
+                empty_weekly)   shot "$udid" "$dir" "$lang" empty_weekly 6 -SMScreen weekly -SMEmpty 1 ;;
+                onb0|onb1|onb2|onb3|onb4) shot "$udid" "$dir" "$lang" "$s" 6 -SMScreen onboarding -SMPage "${s#onb}" ;;
+              esac
+            done
+          }
+          ALL="today today_bottom trends trends_bottom weekly weekly_bottom settings settings_bottom reminders why widget empty_today empty_trends empty_weekly onb0 onb1 onb2 onb3 onb4"
+          SMALL_LIST="today today_bottom weekly weekly_bottom trends settings reminders why onb0 onb1 onb4"
+          AXL_LIST="today today_bottom weekly weekly_bottom trends settings reminders why widget onb0 onb1 onb4"
+
+          if [[ ",$SETS," == *",big,"* || ",$SETS," == *",axl,"* || ",$SETS," == *",video,"* ]]; then boot "$BIG"; fi
+          if [[ ",$SETS," == *",big,"* ]]; then
+            for lang in zh-Hans en ja; do screens "$BIG" big "$lang" "$ALL"; done
+          fi
+          if [[ ",$SETS," == *",video,"* ]]; then
+            mkdir -p shots/video
+            xcrun simctl terminate "$BIG" "$BUNDLE_ID" 2>/dev/null || true
+            xcrun simctl ui "$BIG" content_size large || true
+            xcrun simctl io "$BIG" recordVideo --codec=h264 --force shots/video/demo_raw.mp4 &
+            REC=$!
+            sleep 2
+            xcrun simctl launch "$BIG" "$BUNDLE_ID" -SMDemo 1 -SMScreen today -SMAutoTap 1 -AppleLanguages "(zh-Hans)" -AppleLocale zh_Hans_CN >/dev/null
+            sleep 15
+            kill -INT $REC || true
+            wait $REC || true
+            ls -la shots/video
+          fi
+          if [[ ",$SETS," == *",axl,"* ]]; then
+            xcrun simctl ui "$BIG" content_size accessibility-extra-large
+            for lang in en ja; do screens "$BIG" axl "$lang" "$AXL_LIST"; done
+            xcrun simctl ui "$BIG" content_size large
+          fi
+          if [[ ",$SETS," == *",small,"* && -n "$SMALL" ]]; then
+            echo "Small device: $SMALL_NAME"
+            boot "$SMALL"
+            for lang in zh-Hans en ja; do screens "$SMALL" small "$lang" "$SMALL_LIST"; done
+            echo "$SMALL_NAME" > shots/small/DEVICE.txt
+          fi
+          find shots -type f | sort
 
       - uses: actions/upload-artifact@v4
         if: always()

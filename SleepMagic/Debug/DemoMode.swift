@@ -6,13 +6,25 @@ import Foundation
 enum DemoMode {
     static var isActive: Bool { UserDefaults.standard.bool(forKey: "SMDemo") }
 
+    static var screen: String { UserDefaults.standard.string(forKey: "SMScreen") ?? "today" }
+
     static var initialTab: AppTab {
-        switch UserDefaults.standard.string(forKey: "SMScreen") {
+        switch screen {
         case "trends": return .trends
         case "weekly": return .weekly
+        case "settings", "reminders": return .settings
         default: return .today
         }
     }
+
+    /// -SMScroll bottom
+    static var scrollToBottom: Bool { UserDefaults.standard.string(forKey: "SMScroll") == "bottom" }
+    /// -SMEmpty 1: no HealthKit data at all (phone without Watch, permissions skipped).
+    static var empty: Bool { UserDefaults.standard.bool(forKey: "SMEmpty") }
+    /// -SMPage n (onboarding page)
+    static var onboardingPage: Int { UserDefaults.standard.integer(forKey: "SMPage") }
+    /// -SMAutoTap 1
+    static var autoTap: Bool { UserDefaults.standard.bool(forKey: "SMAutoTap") }
 
     /// Monday 2026-11-30, 07:12 local time.
     static var clock: Date {
@@ -46,6 +58,7 @@ enum DemoMode {
     ]
 
     static func snapshot() -> HealthSnapshot {
+        if empty { return HealthSnapshot() }
         let cal = Calendar.current
         let today = cal.startOfDay(for: clock)
         var rng = RNG(state: 20_261_130)

@@ -33,7 +33,7 @@ enum AgeBand: String, CaseIterable, Identifiable {
 }
 
 enum AppTab: Hashable {
-    case today, trends, weekly
+    case today, trends, weekly, settings
 }
 
 /// A rule result ready to show: today's line plus what the "Why" sheet needs.
@@ -81,6 +81,13 @@ final class AppModel: ObservableObject {
         weekly = e.weekly(snapshot: snap, now: now)
         if let context { cache(snap, report: d, context: context) }
         publishWidget(d)
+        // Reminders: "Auto" bedtime follows the last 14 nights; reschedule on every open.
+        let starts = (0..<ReminderSettings.autoNights).compactMap { i -> Date? in
+            e.night(wakeDay: e.day(calendar.startOfDay(for: now), plus: -i), snapshot: snap)?.sleepStart
+        }
+        let reminders = ReminderCenter.shared
+        reminders.updateAutoOnset(ReminderPlanner.averageOnset(starts, calendar: calendar))
+        await reminders.reschedule()
     }
 
     // MARK: Lines
@@ -150,21 +157,29 @@ final class AppModel: ObservableObject {
         for key in ["sm.ageBand", "sm.onboarded", "sm.healthAsked"] {
             UserDefaults.standard.removeObject(forKey: key)
         }
+        ReminderCenter.shared.reset()
         snapshot = HealthSnapshot()
         daily = nil
         weekly = nil
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    /// Capybara pose for the Today screen, from last night's result.
+    /// Capybara pose for the Today screen, from last night's result (copy-library notes:
+    /// S1 enough = stretching, short = rubbing eyes, long = hugging the blanket).
     var pose: CapyPose {
-        guard let d = daily, let s = d.sleepDuration else { return CapyPose.forTime(now) }
+        guard let d = daily, let s = d.sleepDuration else { return .idle }
         switch s.state {
         case "S1.ok": return d.awakenings?.state == "S3.many" ? .tired : .stretch
         case "S1.short":
             if let n = d.night, n.asleepMinutes < 360 { return .tired }
             return .wake
-        default: return .wake
+        case "S1.long": return .tuck
+        default: return .idle
         }
+    }
+
+    /// Night-time look for empty states.
+    var restingPose: CapyPose {
+        CapyPose.forTime(now) == .sleep ? .tuck : .read
     }
 }

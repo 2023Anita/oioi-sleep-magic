@@ -8,9 +8,15 @@ struct CopyBook {
         var lines: [String]
         var note: String?
     }
+    /// Section 7: notification title + 4 rotating lines (never any numbers).
+    struct Reminder: Codable, Equatable {
+        var title: String
+        var lines: [String]
+    }
     struct Language: Codable {
         var states: [String: State]
         var notices: [String]
+        var reminders: [String: Reminder]?
     }
     struct File: Codable {
         var version: Int
@@ -39,6 +45,10 @@ struct CopyBook {
 
     func notices(lang: String) -> [String] {
         language(lang).notices
+    }
+
+    func reminder(_ kind: ReminderKind, lang: String) -> Reminder? {
+        language(lang).reminders?[kind.rawValue]
     }
 
     /// Picks today's line for a rule result and fills its placeholders.

@@ -23,6 +23,7 @@ struct TrendsView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 14) {
                     Picker(LS("Range"), selection: $range) {
@@ -43,12 +44,19 @@ struct TrendsView: View {
                         daylightChart(data)
                         heartChart(data)
                     }
-                    NoticeFooter(notices: model.notices).padding(.bottom, 24)
+                    NoticeFooter(notices: model.notices).padding(.bottom, 24).id("bottom")
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
             }
             .scrollIndicators(.hidden)
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 20) }
+            .task {
+                guard Demo.scrollToBottom else { return }
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                proxy.scrollTo("bottom", anchor: .bottom)
+            }
+            }
             .background(WashiBackground())
             .navigationTitle(LS("Trends"))
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -58,11 +66,11 @@ struct TrendsView: View {
     private func card<C: View>(_ title: String, _ subtitle: String? = nil, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.system(size: 15, weight: .bold))
+                Text(title).scaledFont(15, .bold)
                 Spacer()
-                if let subtitle { Text(subtitle).font(.system(size: 12)).foregroundStyle(Theme.cream.opacity(0.65)) }
+                if let subtitle { Text(subtitle).scaledFont(12).foregroundStyle(Theme.cream.opacity(0.65)) }
             }
-            c().frame(height: 170)
+            c().frame(height: 180)
         }
         .foregroundStyle(Theme.cream)
         .glassCard(radius: 26, padding: 14)
@@ -134,8 +142,9 @@ struct TrendsView: View {
                     }
                 }
                 .chartForegroundStyleScale([LS("Deep"): Theme.deep, "REM": Theme.rem])
-                .chartLegend(position: .top, alignment: .leading)
-                .chartYAxis { AxisMarks(position: .leading) { _ in AxisGridLine().foregroundStyle(Color.white.opacity(0.1)); AxisValueLabel().foregroundStyle(Theme.cream.opacity(0.6)) } }
+                .chartLegend(position: .top, alignment: .leading, spacing: 16)
+                .chartYScale(domain: 0...(Double(pts.map { $0.a + $0.b }.max() ?? 2) * 1.2))
+                .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(Color.white.opacity(0.1)); AxisValueLabel().foregroundStyle(Theme.cream.opacity(0.6)) } }
                 .chartXAxis { AxisMarks(values: .stride(by: .day, count: range > 7 ? 7 : 1)) { _ in AxisValueLabel(format: .dateTime.day()).foregroundStyle(Theme.cream.opacity(0.6)) } }
             }
         }
@@ -209,8 +218,8 @@ struct TrendsView: View {
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image("PoseSleep").resizable().scaledToFit().frame(height: 110).accessibilityHidden(true)
-            Text(LS("Trends appear after a few nights of data.")).font(.system(size: 15, weight: .semibold))
+            CapyView(pose: .read, height: 120, fx: .stars)
+            Text(LS("Trends appear after a few nights of data.")).scaledFont(15, .semibold)
                 .multilineTextAlignment(.center)
         }
         .foregroundStyle(Theme.cream)

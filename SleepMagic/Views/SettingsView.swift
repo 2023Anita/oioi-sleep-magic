@@ -28,6 +28,7 @@ struct LanguagePicker: View {
 
     private func row(_ c: AppLanguageChoice, _ title: String) -> some View {
         Button {
+            AppLocalization.reopenSettingsAfterSwitch = UserDefaults.standard.bool(forKey: "sm.onboarded")
             AppLocalization.set(c)
             choice = c.rawValue
             dismiss()
@@ -42,11 +43,17 @@ struct LanguagePicker: View {
     }
 }
 
+enum SettingsRoute: Hashable {
+    case reminders
+}
+
+/// The fourth tab (also opened by the "oioi" seal on Today).
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @ObservedObject private var reminders = ReminderCenter.shared
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @AppStorage("sm.ageBand") private var ageBand: String = ""
+    @State private var path: [SettingsRoute] = Demo.screen == "reminders" ? [.reminders] : []
     @State private var showLanguage = false
     @State private var confirmDelete = false
     @State private var deleted = false
@@ -58,9 +65,20 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
+            ScrollViewReader { proxy in
             List {
                 Section {
+                    NavigationLink(value: SettingsRoute.reminders) {
+                        HStack(spacing: 12) {
+                            Image("PoseLantern").resizable().scaledToFit().frame(width: 34, height: 40).accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LS("Reminders")).foregroundStyle(Theme.cream)
+                                Text(reminders.settings.anyOn ? LS("On") : LS("Off"))
+                                    .font(.footnote).foregroundStyle(Theme.cream.opacity(0.7))
+                            }
+                        }
+                    }
                     Button { showLanguage = true } label: {
                         HStack {
                             Label(LS("Language"), systemImage: "globe")
@@ -125,6 +143,7 @@ struct SettingsView: View {
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Label(LS("Delete data"), systemImage: "trash")
                     }
+                    .id("bottom")
                 } footer: {
                     Text(deleted ? LS("Deleted.") : LS("Deletes the summaries and settings this app keeps on your iPhone. Your Apple Health data is not changed."))
                 }
@@ -133,9 +152,17 @@ struct SettingsView: View {
             .background(WashiBackground())
             .foregroundStyle(Theme.cream)
             .navigationTitle(LS("Settings"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(LS("Done")) { dismiss() } }
+            .navigationBarTitleDisplayMode(.large)
+            .navigationDestination(for: SettingsRoute.self) { route in
+                switch route {
+                case .reminders: RemindersView()
+                }
+            }
+            .task {
+                guard Demo.scrollToBottom, Demo.screen == "settings" else { return }
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                proxy.scrollTo("bottom", anchor: .bottom)
+            }
             }
             .confirmationDialog(LS("Delete data?"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(LS("Delete data"), role: .destructive) {

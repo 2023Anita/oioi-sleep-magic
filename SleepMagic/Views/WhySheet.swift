@@ -52,13 +52,13 @@ struct WhySheet: View {
         return VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(Presentation.ruleName(key))
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, .semibold)
                     .foregroundStyle(Theme.gold)
                 Text(model.stateTitle(i.result.state))
-                    .font(.system(size: 13))
+                    .scaledFont(13)
                     .foregroundStyle(Theme.cream.opacity(0.7))
                 Text(i.line)
-                    .font(.system(size: 19, weight: .bold))
+                    .scaledFont(19, .bold)
                     .foregroundStyle(Theme.cream)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -86,8 +86,8 @@ struct WhySheet: View {
     private func scoreContent(_ s: ScoreResult) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(LS("Moonlight charge")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.gold)
-                Text("\(s.value)").font(Theme.number(44)).foregroundStyle(Theme.goldLight)
+                Text(LS("Moonlight charge")).scaledFont(13, .semibold).foregroundStyle(Theme.gold)
+                Text("\(s.value)").scaledFont(44, .bold, design: .rounded, max: 1.35).foregroundStyle(Theme.goldLight)
             }
             section(LS("Your numbers")) {
                 VStack(spacing: 8) {
@@ -111,7 +111,7 @@ struct WhySheet: View {
             Text(LS("This is our own rule, not a medical standard."))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.system(size: 14, weight: .semibold))
+        .scaledFont(14, .semibold)
         .foregroundStyle(Theme.cream)
         .glassCard(radius: 18, padding: 12)
     }
@@ -131,7 +131,7 @@ struct WhySheet: View {
                             Link(destination: url) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(s.title).foregroundStyle(Theme.cream).multilineTextAlignment(.leading)
-                                    Text(s.url).font(.system(size: 11)).foregroundStyle(Theme.link).lineLimit(1)
+                                    Text(s.url).scaledFont(11).foregroundStyle(Theme.link).lineLimit(1)
                                 }
                             }
                         }
@@ -143,10 +143,10 @@ struct WhySheet: View {
 
     private func section<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.gold)
+            Text(title).scaledFont(13, .semibold).foregroundStyle(Theme.gold)
             c()
         }
-        .font(.system(size: 15))
+        .scaledFont(15)
         .foregroundStyle(Theme.cream.opacity(0.9))
         .glassCard(radius: 22, padding: 14)
     }
@@ -155,7 +155,7 @@ struct WhySheet: View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).foregroundStyle(Theme.cream.opacity(0.75))
             Spacer(minLength: 12)
-            Text(value).font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundStyle(Theme.cream)
+            Text(value).scaledFont(15, .semibold, design: .rounded).foregroundStyle(Theme.cream)
                 .multilineTextAlignment(.trailing)
         }
     }

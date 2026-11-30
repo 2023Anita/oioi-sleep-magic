@@ -9,6 +9,7 @@ Created by an anesthesiologist, Lixin Yin. English · 简体中文 · 日本語 
 - **HealthKit read only.** The app never writes to Health.
 - **No network calls, no accounts, no analytics, no iCloud.** Everything is calculated on the iPhone.
 - A small per-day summary is cached locally with SwiftData (no CloudKit) for the Trends screen and the widget; *Settings → Delete data* removes it.
+- **Reminders are local notifications only** (Settings → Reminders): “Moonrise” before bedtime (30/45/60 min; manual time or Auto = average sleep onset of the last 14 nights), “Today’s card is ready” in the morning, “This week’s moons” on Sunday 20:00. Permission is asked only when you turn one on (or say yes on the last onboarding step). At most one per type per day, default sound, normal interruption level (Focus is respected), and the text never contains health numbers.
 - Privacy manifest: no data collected, no tracking. See [docs/privacy.html](docs/privacy.html).
 
 ## What it reads
@@ -32,7 +33,7 @@ Sleep analysis (in bed, awake, core, deep, REM), step count, Apple exercise time
 
 **Moonlight charge (score, own formula):** weighted mean of the parts with data — duration 50 (100 inside your range, −40 per hour outside), efficiency 25 (100 at ≥85 %, linear to 0 at 50 %), awakenings 15 (100 / 70 / 40), REM share 10 (100 at 21–30 %, else 70).
 
-Lines come verbatim from the approved copy library `docs/copy-library/{en,zh,ja}.md` (4 lines per state) via `python3 tools/build_copy.py` → `SleepMagic/Resources/copy.json`. Lines rotate deterministically (no repeat on consecutive days; every eligible line once per cycle). Full evidence table: `docs/evidence.md`.
+Lines come verbatim from the approved copy library `docs/copy-library/{en,zh,ja}.md` (4 lines per state; section 7 = the reminder notifications) via `python3 tools/build_copy.py` → `SleepMagic/Resources/copy.json`. Lines rotate deterministically (no repeat on consecutive days; every eligible line once per cycle). Full evidence table: `docs/evidence.md`.
 
 ## Build
 Requirements: Xcode 26, [XcodeGen](https://github.com/yonaskolb/XcodeGen). iOS 17.0+, iPhone only, portrait.
@@ -42,13 +43,13 @@ xcodegen generate
 open SleepMagic.xcodeproj
 ```
 - Unit tests (rules boundaries, SRI, copy library): `xcodebuild test -scheme SleepMagic -destination 'platform=iOS Simulator,name=iPhone 17'`.
-- Demo data (Debug builds only, for simulator screenshots): launch with `-SMDemo 1 -SMScreen today|trends|weekly`. Release builds contain no demo code (checked in CI).
+- Demo data (Debug builds only, for simulator screenshots): launch with `-SMDemo 1 -SMScreen today|trends|weekly|settings|reminders|why|widget|onboarding` (+ `-SMPage n` for onboarding, `-SMScroll bottom`, `-SMEmpty 1` for no Health data, `-SMAutoTap 1` for the recording). Release builds contain no demo code (checked in CI).
 - UI strings: edit `tools/strings_data.py`, run `python3 tools/build_strings.py`. Assets: `python3 tools/make_assets.py` (reads the original art outside this repo).
 
 ## CI / release
 - `.github/workflows/ci.yml` — every push: catalog checks, simulator build, unit tests, Release-has-no-demo check.
 - `.github/workflows/ios-testflight.yml` — tag `ios-v*`: fastlane imports the distribution certificate from the encrypted secrets `IOS_DIST_P12` / `IOS_DIST_P12_PASSWORD`, fetches App Store profiles with the App Store Connect API key (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`), archives and uploads to TestFlight, then makes sure the internal group exists. **No signing material is stored in this repository.**
-- `.github/workflows/screenshots.yml` — manual: demo screenshots on a 6.9" simulator.
+- `.github/workflows/screenshots.yml` — manual: QA screenshots (6.9" in 3 languages incl. scrolled ends, Why sheet, widget, empty states, onboarding; smallest iPhone; accessibility-extra-large text) and a short screen recording.
 
 ## Licence
 Code: MIT © 2026 Lixin Yin (see `LICENSE`). **The artwork and the OiOi capybara character are © Lixin Yin, all rights reserved, and are not covered by the MIT licence.**

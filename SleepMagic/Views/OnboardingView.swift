@@ -5,10 +5,15 @@ struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("sm.onboarded") private var onboarded = false
     @AppStorage("sm.ageBand") private var ageBand: String = ""
-    @State private var page = 0
+    @State private var page: Int
     @State private var asked: Set<HealthService.Category> = []
     @State private var showLanguage = false
     var onFinish: () -> Void
+
+    init(startPage: Int = 0, onFinish: @escaping () -> Void) {
+        _page = State(initialValue: startPage)
+        self.onFinish = onFinish
+    }
 
     var body: some View {
         ZStack {
@@ -18,6 +23,7 @@ struct OnboardingView: View {
                 permissions.tag(1)
                 age.tag(2)
                 disclaimer.tag(3)
+                reminder.tag(4)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .interactive))
@@ -34,12 +40,13 @@ struct OnboardingView: View {
                 .padding(.bottom, 80)
         }
         .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 12) }
     }
 
     private func next(_ label: String = LS("Continue"), action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 17, weight: .semibold))
+                .scaledFont(17, .semibold)
                 .foregroundStyle(Theme.night)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
@@ -55,34 +62,38 @@ struct OnboardingView: View {
             HStack {
                 Spacer()
                 Button { showLanguage = true } label: {
-                    Image(systemName: "globe").font(.system(size: 20)).foregroundStyle(Theme.link)
+                    Image(systemName: "globe").scaledFont(20).foregroundStyle(Theme.link)
                 }
                 .accessibilityLabel(LS("Language"))
             }
             HStack {
                 Spacer()
-                PoseView(pose: .stretch, height: 190)
+                CapyView(pose: .wave, height: 190, fx: .stars)
                 Spacer()
             }
             (Text("OiOi ").foregroundStyle(Theme.gold) + Text(LS("Sleep Magic")))
-                .font(.system(size: 30, weight: .heavy))
+                .scaledFont(30, .heavy)
             Text(LS("Your Apple Health data, turned into one friendly line a day."))
-                .font(.system(size: 18, weight: .semibold))
+                .scaledFont(18, .semibold)
             bullet("moon.stars.fill", LS("Reads your sleep, activity and body signals from Apple Health (read only)."))
             bullet("text.book.closed.fill", LS("Compares them with published standards or with your own usual, never with guesses."))
             bullet("questionmark.circle.fill", LS("Every line has “Why am I saying this?” with the numbers, the rule and the source."))
             bullet("lock.fill", LS("Everything is calculated on your iPhone. No account, no servers, no tracking."))
             Text(LS("Created by an anesthesiologist."))
-                .font(.system(size: 13)).foregroundStyle(Theme.cream.opacity(0.65))
+                .scaledFont(13).foregroundStyle(Theme.cream.opacity(0.65))
             next { withAnimation { page = 1 } }
         }
     }
 
     private var permissions: some View {
         pageFrame {
-            Text(LS("Choose what to share")).font(.system(size: 26, weight: .heavy))
+            HStack(alignment: .bottom) {
+                Text(LS("Choose what to share")).scaledFont(26, .heavy).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                CapyView(pose: .read, height: 70, interactive: false).frame(width: 80)
+            }
             Text(LS("Apple asks once per category. Allow what you like; cards without data simply stay hidden."))
-                .font(.system(size: 15)).foregroundStyle(Theme.cream.opacity(0.8))
+                .scaledFont(15).foregroundStyle(Theme.cream.opacity(0.8))
             if !HealthService.isAvailable {
                 Text(LS("Apple Health is not available on this device.")).foregroundStyle(Theme.seal)
             }
@@ -104,10 +115,10 @@ struct OnboardingView: View {
         }()
         let done = asked.contains(c)
         return HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon).font(.system(size: 20)).foregroundStyle(Theme.gold).frame(width: 28)
+            Image(systemName: icon).scaledFont(20).foregroundStyle(Theme.gold).frame(width: 28)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 16, weight: .semibold))
-                Text(text).font(.system(size: 13)).foregroundStyle(Theme.cream.opacity(0.75))
+                Text(title).scaledFont(16, .semibold)
+                Text(text).scaledFont(13).foregroundStyle(Theme.cream.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
@@ -118,7 +129,7 @@ struct OnboardingView: View {
                 }
             } label: {
                 Text(done ? LS("Asked") : LS("Allow"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .scaledFont(14, .semibold)
                     .foregroundStyle(done ? Theme.cream : Theme.night)
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(Capsule().fill(done ? Color.white.opacity(0.15) : Theme.gold))
@@ -130,13 +141,17 @@ struct OnboardingView: View {
 
     private var age: some View {
         pageFrame {
-            Text(LS("Your age band (optional)")).font(.system(size: 26, weight: .heavy))
+            HStack(alignment: .bottom) {
+                Text(LS("Your age band (optional)")).scaledFont(26, .heavy).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                CapyView(pose: .idle, height: 76, interactive: false).frame(width: 64)
+            }
             Text(LS("Only used if Apple Health has no date of birth. It picks the sleep range (NSF) and the steps plateau (Paluch 2022) for your age. Without it, the adult ranges are used."))
-                .font(.system(size: 15)).foregroundStyle(Theme.cream.opacity(0.8))
+                .scaledFont(15).foregroundStyle(Theme.cream.opacity(0.8))
             ForEach(AgeBand.allCases) { b in
                 Button { ageBand = b.rawValue } label: {
                     HStack {
-                        Text(b.label).font(.system(size: 16, weight: .semibold))
+                        Text(b.label).scaledFont(16, .semibold)
                         Spacer()
                         if ageBand == b.rawValue { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.gold) }
                     }
@@ -151,23 +166,60 @@ struct OnboardingView: View {
 
     private var disclaimer: some View {
         pageFrame {
-            Text(LS("Before you start")).font(.system(size: 26, weight: .heavy))
+            HStack(alignment: .bottom) {
+                Text(LS("Before you start")).scaledFont(26, .heavy).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                CapyView(pose: .tilt, height: 76, interactive: false).frame(width: 64)
+            }
             ForEach(model.notices, id: \.self) { n in
                 bullet("info.circle.fill", n)
             }
             Text(LS("If something feels wrong, talk to a doctor. OiOi only points out “different from usual”; it never diagnoses."))
-                .font(.system(size: 14)).foregroundStyle(Theme.cream.opacity(0.75))
-            next(LS("I understand")) {
-                onboarded = true
-                onFinish()
+                .scaledFont(14).foregroundStyle(Theme.cream.opacity(0.75))
+            next(LS("I understand")) { withAnimation { page = 4 } }
+        }
+    }
+
+    /// Last step: the only place the app asks for notification permission (and only on "Yes").
+    private var reminder: some View {
+        pageFrame {
+            HStack {
+                Spacer()
+                CapyView(pose: .lantern, height: 200, fx: .lantern)
+                Spacer()
+            }
+            Text(LS("Shall I remind you before bed?")).scaledFont(26, .heavy)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(LS("Before your usual bedtime, a little lantern lights up: one quiet notification a night, with no health numbers. You can change it anytime in Settings → Reminders."))
+                .scaledFont(15).foregroundStyle(Theme.cream.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            next(LS("Yes, remind me")) {
+                Task {
+                    let rc = ReminderCenter.shared
+                    if await rc.requestPermission() { rc.settings.bedtimeOn = true }
+                    finish()
+                }
+            }
+            Button { finish() } label: {
+                Text(LS("Not now"))
+                    .scaledFont(16, .semibold)
+                    .foregroundStyle(Theme.link)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
             }
         }
+    }
+
+    private func finish() {
+        guard !Demo.active else { return }
+        onboarded = true
+        onFinish()
     }
 
     private func bullet(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon).foregroundStyle(Theme.gold).frame(width: 22)
-            Text(text).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
+            Text(text).scaledFont(15).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

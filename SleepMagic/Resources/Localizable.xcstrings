@@ -93,6 +93,29 @@
         }
       }
     },
+    "A small lantern before bed, a fresh card in the morning, this week's moons on Sunday. Local notifications only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A small lantern before bed, a fresh card in the morning, this week's moons on Sunday. Local notifications only."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡前一盏小灯笼，早上一张新卡片，周日看看这一周的月亮。只用本机通知。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おやすみ前に小さなちょうちん、朝には新しいカード、日曜には今週の月。通知はこの iPhone の中だけで。"
+          }
+        }
+      }
+    },
     "About": {
       "extractionState": "manual",
       "localizations": {
@@ -530,6 +553,52 @@
         }
       }
     },
+    "Auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
+          }
+        }
+      }
+    },
+    "Auto uses the average time you fell asleep over the last 14 nights: about {time}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto uses the average time you fell asleep over the last 14 nights: about {time}."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动 = 近 14 晚的平均入睡时间：约 {time}。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動 = 直近14晩の平均入眠時刻：およそ {time}。"
+          }
+        }
+      }
+    },
     "Average {duration}": {
       "extractionState": "manual",
       "localizations": {
@@ -645,6 +714,29 @@
         }
       }
     },
+    "Bedtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedtime"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就寝时间"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就寝時刻"
+          }
+        }
+      }
+    },
     "Before you start": {
       "extractionState": "manual",
       "localizations": {
@@ -664,6 +756,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "はじめる前に"
+          }
+        }
+      }
+    },
+    "Before your usual bedtime, a little lantern lights up: one quiet notification a night, with no health numbers. You can change it anytime in Settings → Reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before your usual bedtime, a little lantern lights up: one quiet notification a night, with no health numbers. You can change it anytime in Settings → Reminders."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你平时睡觉前，水豚会点亮一盏小灯笼：每晚最多一条安静的通知，不显示任何健康数字。随时可以在 设置 → 提醒 里修改。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつもの就寝時刻の前に、カピバラが小さなちょうちんを灯します。1晩に1通だけの静かな通知で、健康の数字は表示しません。設定 → リマインダー でいつでも変えられます。"
           }
         }
       }
@@ -1726,6 +1841,29 @@
         }
       }
     },
+    "Moonrise · before bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moonrise · before bed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月亮升起 · 睡前提醒"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月がのぼる · おやすみ前"
+          }
+        }
+      }
+    },
     "Night awakenings": {
       "extractionState": "manual",
       "localizations": {
@@ -1795,6 +1933,29 @@
         }
       }
     },
+    "No sleep data yet, so Auto uses 23:00.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sleep data yet, so Auto uses 23:00."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有睡眠数据，自动先按 23:00。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ睡眠データがないので、自動は 23:00 にします。"
+          }
+        }
+      }
+    },
     "Not enough sleep data from last night yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -1841,6 +2002,98 @@
         }
       }
     },
+    "Not now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先不用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いまはいい"
+          }
+        }
+      }
+    },
+    "Notifications are turned off for OiOi in iOS Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are turned off for OiOi in iOS Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi 的通知在系统设置里被关闭了。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS の設定で OiOi の通知がオフになっています。"
+          }
+        }
+      }
+    },
+    "Notifications never show health numbers on your lock screen. They use the default sound, follow your Focus settings and come at most once a day each.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications never show health numbers on your lock screen. They use the default sound, follow your Focus settings and come at most once a day each."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知在锁屏上永远不显示健康数字；只用系统默认提示音，遵守专注模式，每种每天最多一条。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知はロック画面に健康の数字を表示しません。標準の通知音だけを使い、集中モードに従い、種類ごとに1日1通までです。"
+          }
+        }
+      }
+    },
+    "Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフ"
+          }
+        }
+      }
+    },
     "OiOi Sleep Magic reads Apple Health only to calculate your lines on this iPhone. It has no account, no servers, no analytics and no iCloud sync. A small daily summary is kept on this device for trends and the widget.": {
       "extractionState": "manual",
       "localizations": {
@@ -1860,6 +2113,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "OiOi ねむりの魔法は、この iPhone の中でひとことを計算するためだけに Apple ヘルスケアを読み取ります。アカウント・サーバー・解析・iCloud 同期はありません。トレンドとウィジェットのため、1日ごとの簡単なまとめだけをこの端末に保存します。"
+          }
+        }
+      }
+    },
+    "On": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开启"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オン"
           }
         }
       }
@@ -1906,6 +2182,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "OiOi ねむりの魔法を開いて、きょうのひとことを見てね。"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
           }
         }
       }
@@ -2232,6 +2531,75 @@
         }
       }
     },
+    "Remind me": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提前"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お知らせ"
+          }
+        }
+      }
+    },
+    "Reminder at {time} each night.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder at {time} each night."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每晚 {time} 提醒。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎晩 {time} にお知らせします。"
+          }
+        }
+      }
+    },
+    "Reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダー"
+          }
+        }
+      }
+    },
     "Respiratory rate": {
       "extractionState": "manual",
       "localizations": {
@@ -2347,6 +2715,29 @@
         }
       }
     },
+    "Set a time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动设置"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時刻を指定"
+          }
+        }
+      }
+    },
     "Settings": {
       "extractionState": "manual",
       "localizations": {
@@ -2366,6 +2757,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定"
+          }
+        }
+      }
+    },
+    "Shall I remind you before bed?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shall I remind you before bed?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要不要睡前提醒你？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おやすみ前にお知らせしようか？"
           }
         }
       }
@@ -2646,6 +3060,29 @@
         }
       }
     },
+    "Target bedtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target bedtime"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标就寝时间"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標の就寝時刻"
+          }
+        }
+      }
+    },
     "The age band is used only when Apple Health has no date of birth.": {
       "extractionState": "manual",
       "localizations": {
@@ -2738,6 +3175,52 @@
         }
       }
     },
+    "This week's moons · Sunday 20:00": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week's moons · Sunday 20:00"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一周的月亮 · 周日 20:00"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週の月 · 日曜 20:00"
+          }
+        }
+      }
+    },
+    "Time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時刻"
+          }
+        }
+      }
+    },
     "Time asleep": {
       "extractionState": "manual",
       "localizations": {
@@ -2826,6 +3309,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "きょう"
+          }
+        }
+      }
+    },
+    "Today's card is ready · morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's card is ready · morning"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日卡出炉 · 早上"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きょうのカードができたよ · 朝"
           }
         }
       }
@@ -3148,6 +3654,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "手首の温度"
+          }
+        }
+      }
+    },
+    "Yes, remind me": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, remind me"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好呀，提醒我"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うん、お願い"
           }
         }
       }
@@ -3815,6 +4344,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "先週比 {change}"
+          }
+        }
+      }
+    },
+    "{min} min before": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{min} min before"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提前 {min} 分钟"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{min}分前"
           }
         }
       }

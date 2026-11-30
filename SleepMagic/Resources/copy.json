@@ -181,7 +181,36 @@
     "本 App 用于健康生活方式参考，不能诊断或治疗疾病。做医疗决定前请咨询医生。",
     "血氧、手腕温度等读数来自 Apple Watch，非医疗用途。",
     "所有计算都在你的手机上完成，健康数据不会上传。"
-   ]
+   ],
+   "reminders": {
+    "bedtime": {
+     "title": "月亮升起",
+     "lines": [
+      "月亮升起来啦，水豚提着小灯笼来接你，慢慢收尾今天吧。",
+      "该给自己充电啦。放下手机，被窝已经替你暖好了。",
+      "今晚的月光很温柔，让今天慢慢落幕吧～",
+      "小灯笼亮了：今天已经很努力了，剩下的事明天再说。"
+     ]
+    },
+    "morning": {
+     "title": "今日卡出炉",
+     "lines": [
+      "早安！今天的小卡片出炉啦，来看看水豚写了什么。",
+      "新的一天，新的一句话。水豚在 App 里等你～",
+      "今日卡刚烤好，热乎乎的，趁热看看吧。",
+      "太阳出来了，你的今日卡也准备好了。"
+     ]
+    },
+    "weekly": {
+     "title": "这一周的月亮",
+     "lines": [
+      "这一周的月亮都排好队啦，来看看你的一周吧。",
+      "周报卡片画好了，水豚泡了杯茶等你翻开。",
+      "一周过去啦，先给自己一点掌声，再看看这周的月相。",
+      "新的一周快开始了，先和这周的月亮道个晚安。"
+     ]
+    }
+   }
   },
   "en": {
    "states": {
@@ -362,7 +391,36 @@
     "This app is for healthy-lifestyle reference only and does not diagnose or treat any condition. Talk to a doctor before making medical decisions.",
     "Blood oxygen, wrist temperature and similar readings come from Apple Watch and are not for medical use.",
     "Everything is calculated on your iPhone. Your health data is never uploaded."
-   ]
+   ],
+   "reminders": {
+    "bedtime": {
+     "title": "Moonrise",
+     "lines": [
+      "The moon is up. I’ve brought my little lantern to walk you toward bed.",
+      "Time to plug yourself in. Put the phone down; your blanket is already warm.",
+      "Soft moonlight tonight. Let the day wind down slowly.",
+      "My lantern is lit: you did plenty today. The rest can wait until tomorrow."
+     ]
+    },
+    "morning": {
+     "title": "Today’s card is ready",
+     "lines": [
+      "Good morning! Today’s card is out of the oven. Come see what I wrote.",
+      "A new day, a new line. I’m waiting for you in the app.",
+      "Today’s card is fresh and warm. Take a peek while it’s hot.",
+      "The sun is up, and so is your card for today."
+     ]
+    },
+    "weekly": {
+     "title": "This week’s moons",
+     "lines": [
+      "All of this week’s moons are lined up. Come take a look at your week.",
+      "Your weekly card is painted. I made tea while you flip through it.",
+      "Another week done. A small round of applause for you, then a look at the moons.",
+      "A new week is almost here. Let’s say good night to this week’s moons first."
+     ]
+    }
+   }
   },
   "ja": {
    "states": {
@@ -543,7 +601,36 @@
     "本アプリは健康的な生活のための参考情報です。病気の診断や治療はできません。医療に関する判断は医師にご相談ください。",
     "血中酸素や手首の温度などの値は Apple Watch によるもので、医療用ではありません。",
     "計算はすべて iPhone の中で行い、健康データを外部に送信することはありません。"
-   ]
+   ],
+   "reminders": {
+    "bedtime": {
+     "title": "月がのぼる",
+     "lines": [
+      "月がのぼったよ。小さなちょうちんを持って、おむかえに来たよ。",
+      "そろそろ充電の時間。スマホを置いてね、おふとんはもうあったまってるよ。",
+      "今夜の月の光はやさしいね。ゆっくり一日をしまっていこう。",
+      "ちょうちんが灯ったよ。今日はもうじゅうぶんがんばった。続きはまた明日。"
+     ]
+    },
+    "morning": {
+     "title": "きょうのカードができたよ",
+     "lines": [
+      "おはよう！きょうのカードが焼きあがったよ。なんて書いてあるか見に来てね。",
+      "新しい一日に、新しいひとこと。アプリで待ってるね。",
+      "できたてほかほかのきょうのカード、あたたかいうちにどうぞ。",
+      "お日さまがのぼったよ。きょうのカードも準備できてる。"
+     ]
+    },
+    "weekly": {
+     "title": "今週の月",
+     "lines": [
+      "今週の月がぜんぶ並んだよ。あなたの一週間を見に来てね。",
+      "週報のカードが描けたよ。お茶をいれて待ってるね。",
+      "一週間おつかれさま。自分に小さな拍手をして、今週の月を見てみよう。",
+      "もうすぐ新しい一週間。その前に、今週の月におやすみを言おう。"
+     ]
+    }
+   }
   }
  }
 }

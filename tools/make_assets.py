@@ -79,6 +79,32 @@ for name, f in poses.items():
     imageset(wcat, name, fit(im, 220), f"{f}.png", optimize=True)
 for name, f, side in [("SpotDeep", "spot_deep", 360), ("SpotREM", "spot_rem", 380), ("SpotSteps", "spot_steps", 480), ("SpotSun", "spot_sun", 340)]:
     imageset(cat, name, fit(Image.open(design / f"{f}.png").convert("RGBA"), side), f"{f}.png", optimize=True)
+# Poses v2 (build 3): cleaned cutouts in ../design/poses_v2, @2x/@3x, 256-colour PNG to keep the app small.
+POSES_V2 = {"PoseIdle": "idle", "PoseIdleBlink": "idle_blink", "PoseYawn": "yawn", "PoseWave": "wave",
+            "PoseLantern": "lantern", "PoseRead": "read", "PoseTuck": "tuck", "PoseSunbathe": "sunbathe",
+            "PoseWalk": "walk", "PoseTilt": "tilt", "PoseSuitcase": "suitcase", "PoseCheer": "cheer"}
+
+
+def scaled_imageset(catalog, name, img, stem, sides=((2, 400), (3, 600))):
+    d = catalog / f"{name}.imageset"
+    d.mkdir(parents=True, exist_ok=True)
+    for old in d.glob("*.*"):
+        if old.name != "Contents.json":
+            old.unlink()
+    images = []
+    for scale, side in sides:
+        fn = f"{stem}@{scale}x.png"
+        q = fit(img, side).quantize(256, method=Image.FASTOCTREE, dither=Image.FLOYDSTEINBERG)
+        q.save(d / fn, optimize=True)
+        images.append({"filename": fn, "idiom": "universal", "scale": f"{scale}x"})
+    write_json(d, {"images": images, "info": INFO})
+
+
+for name, f in POSES_V2.items():
+    scaled_imageset(cat, name, Image.open(design / "poses_v2" / f"{f}.png").convert("RGBA"), f)
+# Widget: night art uses the tucked-in pose.
+scaled_imageset(wcat, "PoseTuck", Image.open(design / "poses_v2" / "tuck.png").convert("RGBA"), "tuck", ((2, 200), (3, 300)))
+
 imageset(cat, "WashiTile", washi_tile(), "washi.png", optimize=True)
 colorset(cat, "AccentColor", "F2C96B")
 colorset(cat, "LaunchBackground", "16213D")

@@ -8,7 +8,7 @@ struct SleepMagicApp: App {
 
     init() {
         AppLocalization.install()
-        container = Persistence.makeContainer()
+        container = Persistence.makeContainer(inMemory: Demo.active)
     }
 
     var body: some Scene {
@@ -43,7 +43,11 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if onboarded || Demo.active {
+            if Demo.screen == "onboarding" {
+                OnboardingView(startPage: Demo.onboardingPage) {}
+            } else if Demo.screen == "widget" {
+                WidgetPreviewScreen()
+            } else if onboarded || Demo.active {
                 MainTabView()
             } else {
                 OnboardingView {
@@ -62,13 +66,12 @@ struct RootView: View {
 }
 
 struct MainTabView: View {
-    @State private var tab: AppTab = Demo.initialTab
-    @State private var showSettings = false
+    @State private var tab: AppTab = AppLocalization.reopenSettingsAfterSwitch ? .settings : Demo.initialTab
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
         TabView(selection: $tab) {
-            TodayView(showSettings: $showSettings)
+            TodayView(openSettings: { tab = .settings })
                 .tabItem { Label(LS("Today"), systemImage: "moon.fill") }
                 .tag(AppTab.today)
             TrendsView()
@@ -77,7 +80,35 @@ struct MainTabView: View {
             WeeklyView()
                 .tabItem { Label(LS("Weekly"), systemImage: "doc.richtext") }
                 .tag(AppTab.weekly)
+            SettingsView()
+                .tabItem { Label(LS("Settings"), systemImage: "gearshape.fill") }
+                .tag(AppTab.settings)
         }
-        .sheet(isPresented: $showSettings) { SettingsView().environmentObject(model) }
+        .onAppear { AppLocalization.reopenSettingsAfterSwitch = false }
+    }
+}
+
+/// Debug demo only: the Home Screen widget drawn inside the app, for screenshots.
+struct WidgetPreviewScreen: View {
+    @EnvironmentObject private var model: AppModel
+
+    private var snap: SharedSnapshot? {
+        guard let d = model.daily else { return nil }
+        return SharedSnapshot(score: d.score?.value, line: model.insight(d.sleepDuration)?.line ?? "", updated: Date())
+    }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: 0x3A4E86), Color(hex: 0x1B2748)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            VStack(spacing: 28) {
+                ForEach([CapyPose.stretch, CapyPose.sleep], id: \.self) { pose in
+                    MoonWidgetView(entry: MoonEntry(date: Date(), snapshot: snap, pose: pose))
+                        .padding(16)
+                        .frame(width: 170, height: 170)
+                        .background(MoonWidgetView.background(night: pose == .sleep))
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                }
+            }
+        }
     }
 }

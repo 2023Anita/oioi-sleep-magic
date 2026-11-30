@@ -234,6 +234,39 @@ T = {
     "Deletes the summaries and settings this app keeps on your iPhone. Your Apple Health data is not changed.": (
         None, "删除本 App 保存在 iPhone 上的摘要和设置。你的 Apple 健康数据不会改变。", "このアプリが iPhone に保存しているまとめと設定を削除します。Apple ヘルスケアのデータは変わりません。"),
 
+    # Reminders (build 3)
+    "Reminders": (None, "提醒", "リマインダー"),
+    "On": (None, "已开启", "オン"),
+    "Off": (None, "已关闭", "オフ"),
+    "A small lantern before bed, a fresh card in the morning, this week's moons on Sunday. Local notifications only.": (
+        None, "睡前一盏小灯笼，早上一张新卡片，周日看看这一周的月亮。只用本机通知。",
+        "おやすみ前に小さなちょうちん、朝には新しいカード、日曜には今週の月。通知はこの iPhone の中だけで。"),
+    "Moonrise · before bed": (None, "月亮升起 · 睡前提醒", "月がのぼる · おやすみ前"),
+    "Remind me": (None, "提前", "お知らせ"),
+    "{min} min before": (None, "提前 {min} 分钟", "{min}分前"),
+    "Bedtime": (None, "就寝时间", "就寝時刻"),
+    "Auto": (None, "自动", "自動"),
+    "Set a time": (None, "手动设置", "時刻を指定"),
+    "Target bedtime": (None, "目标就寝时间", "目標の就寝時刻"),
+    "Auto uses the average time you fell asleep over the last 14 nights: about {time}.": (
+        None, "自动 = 近 14 晚的平均入睡时间：约 {time}。", "自動 = 直近14晩の平均入眠時刻：およそ {time}。"),
+    "No sleep data yet, so Auto uses 23:00.": (None, "还没有睡眠数据，自动先按 23:00。", "まだ睡眠データがないので、自動は 23:00 にします。"),
+    "Reminder at {time} each night.": (None, "每晚 {time} 提醒。", "毎晩 {time} にお知らせします。"),
+    "Today's card is ready · morning": (None, "今日卡出炉 · 早上", "きょうのカードができたよ · 朝"),
+    "Time": (None, "时间", "時刻"),
+    "This week's moons · Sunday 20:00": (None, "这一周的月亮 · 周日 20:00", "今週の月 · 日曜 20:00"),
+    "Notifications never show health numbers on your lock screen. They use the default sound, follow your Focus settings and come at most once a day each.": (
+        None, "通知在锁屏上永远不显示健康数字；只用系统默认提示音，遵守专注模式，每种每天最多一条。",
+        "通知はロック画面に健康の数字を表示しません。標準の通知音だけを使い、集中モードに従い、種類ごとに1日1通までです。"),
+    "Notifications are turned off for OiOi in iOS Settings.": (None, "OiOi 的通知在系统设置里被关闭了。", "iOS の設定で OiOi の通知がオフになっています。"),
+    "Open Settings": (None, "打开设置", "設定を開く"),
+    "Shall I remind you before bed?": (None, "要不要睡前提醒你？", "おやすみ前にお知らせしようか？"),
+    "Before your usual bedtime, a little lantern lights up: one quiet notification a night, with no health numbers. You can change it anytime in Settings → Reminders.": (
+        None, "在你平时睡觉前，水豚会点亮一盏小灯笼：每晚最多一条安静的通知，不显示任何健康数字。随时可以在 设置 → 提醒 里修改。",
+        "いつもの就寝時刻の前に、カピバラが小さなちょうちんを灯します。1晩に1通だけの静かな通知で、健康の数字は表示しません。設定 → リマインダー でいつでも変えられます。"),
+    "Yes, remind me": (None, "好呀，提醒我", "うん、お願い"),
+    "Not now": (None, "先不用", "いまはいい"),
+
     # Widget
     "Open OiOi Sleep Magic to see today's line.": (None, "打开 OiOi 睡眠魔法师，看看今天的话。", "OiOi ねむりの魔法を開いて、きょうのひとことを見てね。"),
     "Last night's score and line, with the capybara for the time of day.": (
