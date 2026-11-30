@@ -129,17 +129,17 @@ def step_meta(aid):
     # age rating: answer everything "none"/false; the app is a health & wellness topic app
     ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
     if ar:
+        enums = {"alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "gunsOrOtherWeapons",
+                 "medicalOrTreatmentInformation", "profanityOrCrudeHumor", "sexualContentGraphicAndNudity",
+                 "sexualContentOrNudity", "horrorOrFearThemes", "matureOrSuggestiveThemes", "violenceCartoonOrFantasy",
+                 "violenceRealisticProlongedGraphicOrSadistic", "violenceRealistic"}
+        skip = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
+                "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"}
         attrs = {}
-        for k, val in ar["data"]["attributes"].items():
-            if k == "healthOrWellnessTopics":
-                attrs[k] = True
-            elif k in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"):
+        for k in ar["data"]["attributes"]:
+            if k in skip:
                 continue
-            elif isinstance(val, bool) or k in ("gambling", "unrestrictedWebAccess", "seventeenPlus", "lootBox", "messagingAndChat",
-                                                 "parentalControls", "userGeneratedContent", "advertising", "ageAssurance"):
-                attrs[k] = False
-            else:
-                attrs[k] = "NONE"
+            attrs[k] = "NONE" if k in enums else (k == "healthOrWellnessTopics")
         attrs.pop("seventeenPlus", None)
         res = call("PATCH", f"/v1/ageRatingDeclarations/{ar['data']['id']}", {"data": {"type": "ageRatingDeclarations",
                    "id": ar["data"]["id"], "attributes": attrs}})
