@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "comment": "Thresholds and sources for the rules engine. Sources are numbered as in docs/evidence.md. 'own: true' marks a rule that is our product choice, not a medical standard.",
+ "sources": {
+  "1": {"title": "Watson NF et al. Recommended Amount of Sleep for a Healthy Adult: AASM/SRS joint consensus. SLEEP 2015;38(6):843–844", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/"},
+  "2": {"title": "National Sleep Foundation. How Much Sleep Do You Really Need? (updated 2026-06-08)", "url": "https://www.thensf.org/how-many-hours-of-sleep-do-you-really-need/"},
+  "3": {"title": "WHO Guidelines on physical activity and sedentary behaviour, 2020", "url": "https://www.who.int/publications/i/item/9789240015128"},
+  "4": {"title": "Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022", "url": "https://www.thelancet.com/journals/lanpub/article/PIIS2468-2667(21)00302-9/fulltext"},
+  "5": {"title": "Phillips AJK et al. Irregular sleep/wake patterns are associated with poorer academic performance and delayed circadian and sleep/wake timing. Sci Rep 2017;7:3216", "url": "https://www.nature.com/articles/s41598-017-03171-4"},
+  "6": {"title": "American Heart Association. Target Heart Rates Chart (last reviewed 2024-08-12)", "url": "https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates"},
+  "9": {"title": "Ohayon M et al. National Sleep Foundation's sleep quality recommendations: first report. Sleep Health 2017;3(1):6–19", "url": "https://fatiguemanagersnetwork.org/wp-content/uploads/Ohayon-et-al.2017_National-Sleep-Foundations-Sleep-Quality-Recommendations.pdf"},
+  "10": {"title": "Wittmann M, Dinich J, Merrow M, Roenneberg T. Social jetlag: misalignment of biological and social time. Chronobiol Int 2006;23:497–509", "url": "https://schoolstarttime.org/wp-content/uploads/2011/05/wittmann-dinich-merrow-roenneberg-social-jetlag-misalignment-of-biological-and-social-time.pdf"}
+ },
+ "sleepDuration": {
+  "evidence": [1, 2],
+  "defaultAge": 30,
+  "bands": [
+   {"minAge": 14, "maxAge": 17, "minMinutes": 480, "maxMinutes": 600},
+   {"minAge": 18, "maxAge": 64, "minMinutes": 420, "maxMinutes": 540},
+   {"minAge": 65, "maxAge": 150, "minMinutes": 420, "maxMinutes": 480}
+  ]
+ },
+ "efficiency": {"evidence": [9], "goodMinPercent": 85, "lowMaxPercent": 74},
+ "awakenings": {"evidence": [9], "minAwakeSeconds": 300, "goodMax": 1, "goodMaxOlder": 2, "olderAge": 65, "manyMin": 4},
+ "rem": {"evidence": [9], "minPercent": 21, "maxPercent": 30},
+ "deep": {"evidence": [9], "own": true, "baselineNights": 28, "minBaselineNights": 7, "minDiffMinutes": 15, "minDiffSD": 1.0},
+ "sri": {"evidence": [5], "own": true, "days": 7, "minValidDays": 4, "minAsleepMinutesPerDay": 120, "changeMin": 1},
+ "socialJetlag": {"evidence": [10], "own": true, "minHours": 1.0, "minFreeNights": 1, "minWorkNights": 2},
+ "exercise": {"evidence": [3], "weeklyGoalMinutes": 150, "weeklyUpperMinutes": 300},
+ "steps": {"evidence": [4], "olderAge": 60, "plateauOlder": [6000, 8000], "plateauYounger": [8000, 10000]},
+ "daylight": {"evidence": [], "own": true, "baselineDays": 28, "minBaselineDays": 7, "moreRatio": 1.2, "lessRatio": 0.8, "minDiffMinutes": 10},
+ "body": {"evidence": [6], "own": true, "recentDays": 7, "baselineDays": 28, "minRecentDays": 3, "minBaselineDays": 14, "zThreshold": 2.0},
+ "restingHR": {"evidence": [6], "minBpm": 60, "maxBpm": 100, "lowerThanUsualBpm": 3, "recentDays": 7},
+ "score": {
+  "comment": "Moonlight charge = weighted mean of the parts that have data, rounded. Not a medical score.",
+  "weights": {"duration": 50, "efficiency": 25, "awakenings": 15, "rem": 10},
+  "durationPenaltyPerHourOutside": 40,
+  "efficiencyFloorPercent": 50,
+  "awakeningsBetween": 70,
+  "awakeningsMany": 40,
+  "remOutside": 70
+ }
+}

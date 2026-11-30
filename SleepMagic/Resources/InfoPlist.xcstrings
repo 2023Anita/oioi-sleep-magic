@@ -1,0 +1,78 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "comment": "Info.plist",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi Sleep"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠魔法师"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ねむりの魔法"
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription": {
+      "comment": "Info.plist",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi Sleep Magic reads your sleep, steps, exercise, daylight, heart rate, HRV, breathing, wrist temperature, blood oxygen and date of birth to show one line a day with its reasons. Everything is calculated on your iPhone and never uploaded."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi 睡眠魔法师读取你的睡眠、步数、运动、日光、心率、HRV、呼吸、手腕温度、血氧和出生日期，每天给你一句有依据的话。全部在 iPhone 上计算，绝不上传。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi ねむりの魔法は、睡眠・歩数・運動・日光・心拍数・HRV・呼吸・手首の温度・血中酸素・生年月日を読み取り、根拠つきのひとことを毎日表示します。計算はすべて iPhone の中で行い、外部に送信しません。"
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "comment": "Info.plist",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi Sleep Magic does not write any data to Apple Health. It only reads."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi 睡眠魔法师不会向 Apple 健康写入任何数据，只读取。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OiOi ねむりの魔法は Apple ヘルスケアにデータを書き込みません。読み取りのみです。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

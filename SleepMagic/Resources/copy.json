@@ -1,0 +1,549 @@
+{
+ "version": 1,
+ "source": "docs/copy-library/{zh,en,ja}.md (user-approved 2026-11-30)",
+ "languages": {
+  "zh-Hans": {
+   "states": {
+    "S1.ok": {
+     "title": "够了（在建议范围内）",
+     "lines": [
+      "昨晚睡了 {duration}，电池充到满格，今天放心出门浪～",
+      "{duration}！标准答案范围内，水豚给你盖个小红章。",
+      "睡得刚刚好，像温泉泡到最舒服的那一分钟。",
+      "充电完成 ✓ 今天的你自带续航。"
+     ]
+    },
+    "S1.short": {
+     "title": "偏少（低于建议下限）",
+     "lines": [
+      "昨晚只睡了 {duration}，比建议少了 {gap}，今天别把自己当超人哦。",
+      "电量 {duration}，有点像手机只充到一半就拔了。今晚早点插上电？",
+      "睡眠欠了一点小账，{gap}，今晚还一点就好，不用一次还清。",
+      "水豚帮你记下了：今晚比昨晚早 15 分钟上床，试试看？"
+     ]
+    },
+    "S1.long": {
+     "title": "偏多（高于建议上限）",
+     "lines": [
+      "睡了 {duration}，比平常多了不少，是在补觉还是被窝太好了？",
+      "偶尔睡多是在还账，没关系。要是天天这样，可以留意一下自己的状态。",
+      "被窝魔法太强了！今天记得多晒晒太阳把自己叫醒。",
+      "长觉一场。如果经常睡很久还是累，问问医生也很好。"
+     ]
+    },
+    "S2.good": {
+     "title": "效率好（≥85%）",
+     "lines": [
+      "躺在床上的时间里，{efficiency} 都在认真睡觉，效率王！",
+      "上床就睡、睡就睡稳，睡眠效率 {efficiency}，水豚佩服。",
+      "床是用来睡觉的，你做到了，{efficiency}。",
+      "几乎没浪费在床上的时间，这觉睡得很“值”。"
+     ]
+    },
+    "S2.fair": {
+     "title": "效率一般（75–84%）",
+     "lines": [
+      "睡眠效率 {efficiency}，躺着醒着的时间有点多。",
+      "在床上翻来覆去了一会儿？睡前少看两眼手机试试。",
+      "差一点到 85% 的好睡线，今晚困了再上床。",
+      "床上醒着的时间 {awake_time}，下次睡不着可以先起来坐坐。"
+     ]
+    },
+    "S2.low": {
+     "title": "效率偏低（≤74%）",
+     "lines": [
+      "睡眠效率 {efficiency}，在床上醒着的时间不少，昨晚辛苦了。",
+      "躺很久却睡不着，真的很磨人。白天晒晒太阳、晚上少咖啡会有帮助。",
+      "水豚陪你：睡不着别硬躺，起来做点安静的事，困了再回来。",
+      "这种情况如果持续好几周，问问医生是个好主意。"
+     ]
+    },
+    "S3.few": {
+     "title": "夜醒少（≤1 次，65 岁以上 ≤2 次）",
+     "lines": [
+      "一觉到天亮，中途几乎没醒，睡得像块小石头。",
+      "只醒了 {count} 次，夜里很安稳。",
+      "连续剧没被打断，整晚一口气看完。",
+      "夜里很平静，水豚都羡慕了。"
+     ]
+    },
+    "S3.many": {
+     "title": "夜醒多（≥4 次）",
+     "lines": [
+      "昨晚醒了 {count} 次，像半夜有人一直敲门。",
+      "夜里醒得有点频繁，看看卧室是不是太热、太亮或太吵？",
+      "醒来不要看时间，越看越精神，闭眼数水豚就好。",
+      "如果经常这样，记下来，下次看医生可以带上这页。"
+     ]
+    },
+    "S4.rem": {
+     "title": "REM 夜场电影（成人 REM 占 21–30%）",
+     "lines": [
+      "梦里放了 {rem_time} 的电影，占整晚 {rem_pct}，片单很丰富。",
+      "很多研究把 REM 和记忆整理联系在一起，昨晚这场夜场票房不错。",
+      "做梦时间 {rem_pct}，刚好在“好睡眠”区间里。",
+      "夜场电影散场，记忆已经整理归档。"
+     ]
+    },
+    "S4.deep": {
+     "title": "深睡快充（只和自己比）",
+     "lines": [
+      "深睡 {deep_time}，比你平时多 {gap}，快充效果拉满。",
+      "深睡 {deep_time}，和你平时差不多，稳稳的。",
+      "深睡比平时少了 {gap}，可能是累了或睡前太兴奋，今晚慢慢来。",
+      "深睡是身体的快充时间，手表估算的数字看趋势就好，不用纠结一晚。"
+     ],
+     "note": "注：专家对深睡比例没有共识，所以只和你自己平时比。"
+    },
+    "R1.sri": {
+     "title": "规律指数 SRI（只和自己比，原文无分档）",
+     "lines": [
+      "这周的规律指数 {sri}，比上周 {change}，生物钟越来越准时。",
+      "每天差不多时间睡、差不多时间起，身体最喜欢这种“老规矩”。",
+      "规律指数掉了一点，最近作息有点飘，周末别睡太晚哦。",
+      "规律就像月亮按时升起，你这周很准时。"
+     ]
+    },
+    "R2.jetlag": {
+     "title": "周末倒时差（休息日和工作日睡眠中点差 ≥1 小时；1 小时是我们自定的提醒线）",
+     "lines": [
+      "周末睡眠中点比工作日晚了 {hours}，相当于每周飞一趟别的时区。",
+      "周一特别难起床？可能是周末在“倒时差”。",
+      "周末想补觉可以，起床别比平时晚太多，1 小时以内最好。",
+      "这周时差 {hours}，周末早上出门晒晒太阳能帮生物钟对表。"
+     ]
+    },
+    "A1.met": {
+     "title": "运动达标（每周中高强度 150–300 分钟）",
+     "lines": [
+      "这周运动了 {minutes} 分钟，进入 WHO 推荐区间，厉害！",
+      "{minutes} 分钟！心肺在给你鼓掌。",
+      "达标啦，保持这个节奏，晚上更容易睡得香。",
+      "运动量刚刚好，水豚给你递毛巾。"
+     ]
+    },
+    "A1.below": {
+     "title": "运动不足（<150 分钟）",
+     "lines": [
+      "这周运动了 {minutes} 分钟，离 150 还差 {gap}，每天走快 10 分钟就够。",
+      "任何活动都比不动好，从下楼走一圈开始也算。",
+      "差一点点，周末一次轻松徒步就能补上。",
+      "动起来的日子，夜里通常也睡得更踏实。"
+     ]
+    },
+    "A2.steps": {
+     "title": "步数（≥60 岁 6000–8000；<60 岁 8000–10000 步为好处趋平区）",
+     "lines": [
+      "昨天走了 {steps} 步，已经走到好处的平台区啦。",
+      "{steps} 步，再多 {gap} 步就到好处的平台区。",
+      "步数不是越多越神，到了平台区就很好了，开心最重要。",
+      "小脚印铺了 {distance} 公里，水豚跟不上你了。"
+     ]
+    },
+    "A3.daylight": {
+     "title": "晒太阳（只展示和个人对比，无标准分界）",
+     "lines": [
+      "白天晒了 {minutes} 分钟太阳，比你平时多，晚上生物钟更好对表。",
+      "今天晒得少了点，明早出门时把脸朝向太阳几分钟吧。",
+      "你晒太阳多的日子，入睡好像更快一点（只是你自己的数据规律，不代表因果）。",
+      "太阳是免费的生物钟校准器。"
+     ]
+    },
+    "B1.same": {
+     "title": "和平时一样",
+     "lines": [
+      "心率、呼吸、手腕温度都和平时一样，身体很平稳。",
+      "各项信号都在你的老位置，今天一切正常运转。",
+      "身体安安静静地工作，没什么要提醒的。",
+      "稳定也是一种好消息。"
+     ]
+    },
+    "B1.different": {
+     "title": "和平时不一样（近 7 天相对 28 天基线明显偏离，自定规则）",
+     "lines": [
+      "最近 {metric} 和你平时不太一样。可能是累了、喝了酒或者感冒前兆，先多休息。",
+      "{metric} 这几天有点不同，记录一下最近的作息和心情。",
+      "一两天的变化很常见。持续好几天的话，问问医生最安心。",
+      "水豚只负责提醒“不一样”，不负责下结论，身体的事交给医生。"
+     ]
+    },
+    "H1.rhr": {
+     "title": "静息心率（多数成人 60–100 次/分）",
+     "lines": [
+      "静息心率 {value} 次/分，在一般成人范围里。",
+      "静息心率 {value}，比你平时低了一点，心脏在悠哉地打鼓。",
+      "静息心率最近比一般成人范围高，持续的话问问医生。",
+      "运动多的人静息心率可能低于 60，平时没有不舒服就不用担心。"
+     ]
+    }
+   },
+   "notices": [
+    "本 App 用于健康生活方式参考，不能诊断或治疗疾病。做医疗决定前请咨询医生。",
+    "血氧、手腕温度等读数来自 Apple Watch，非医疗用途。",
+    "所有计算都在你的手机上完成，健康数据不会上传。"
+   ]
+  },
+  "en": {
+   "states": {
+    "S1.ok": {
+     "title": "Just right (within the recommended range)",
+     "lines": [
+      "{duration} of sleep last night. Battery at 100%, go have fun today!",
+      "{duration}! Right in the recommended zone. Here’s a little gold stamp from me.",
+      "Perfectly slept, like the best minute of a hot-spring soak.",
+      "Charging complete ✓ You come with all-day battery today."
+     ]
+    },
+    "S1.short": {
+     "title": "A bit short (below the range)",
+     "lines": [
+      "Only {duration} last night, {gap} short of the goal. No need to be a superhero today.",
+      "{duration} is like unplugging your phone at half charge. Plug in a little earlier tonight?",
+      "A small sleep debt of {gap}. Pay a bit back tonight; no need to clear it all at once.",
+      "Noted! Try heading to bed 15 minutes earlier than last night."
+     ]
+    },
+    "S1.long": {
+     "title": "A lot (above the range)",
+     "lines": [
+      "{duration}, quite a bit more than usual. Catching up, or was the blanket just too cozy?",
+      "Sleeping long now and then is just paying back debt. If it happens every day, keep an eye on how you feel.",
+      "Blanket magic is strong today! Get some sunlight to wake yourself up.",
+      "A long one. If you often sleep this long and still feel tired, a chat with your doctor is a good idea."
+     ]
+    },
+    "S2.good": {
+     "title": "Efficient (≥85%)",
+     "lines": [
+      "{efficiency} of your time in bed was real sleep. Efficiency champ!",
+      "In bed, asleep, stayed asleep. {efficiency} efficiency, I’m impressed.",
+      "Bed is for sleeping, and you nailed it: {efficiency}.",
+      "Hardly a minute wasted in bed. That was a sleep well spent."
+     ]
+    },
+    "S2.fair": {
+     "title": "Okay (75–84%)",
+     "lines": [
+      "Sleep efficiency {efficiency}. A fair bit of lying awake in there.",
+      "Tossing and turning? Try a little less screen time before bed.",
+      "Just under the 85% good-sleep line. Tonight, go to bed when you feel sleepy.",
+      "{awake_time} awake in bed. If you can’t sleep, get up and sit somewhere calm for a while."
+     ]
+    },
+    "S2.low": {
+     "title": "Low (≤74%)",
+     "lines": [
+      "Sleep efficiency {efficiency}. Lots of awake time in bed. Rough night.",
+      "Lying there unable to sleep is exhausting. Daylight in the day and less coffee at night can help.",
+      "I’m with you: don’t force it. Do something quiet, come back when you’re sleepy.",
+      "If this keeps up for several weeks, it’s worth asking a doctor."
+     ]
+    },
+    "S3.few": {
+     "title": "Few awakenings (≤1; ≤2 if 65+)",
+     "lines": [
+      "Straight through to morning, barely woke up. Slept like a little stone.",
+      "Only {count} wake-up(s). A calm night.",
+      "No interruptions. You binged the whole night in one go.",
+      "Such a peaceful night, even I’m jealous."
+     ]
+    },
+    "S3.many": {
+     "title": "Many awakenings (≥4)",
+     "lines": [
+      "You woke {count} times, like someone kept knocking on the door.",
+      "Waking up a lot? Check whether your room is too warm, bright or noisy.",
+      "When you wake, don’t check the time. Close your eyes and count capybaras.",
+      "If this happens often, jot it down and bring this page to your doctor."
+     ]
+    },
+    "S4.rem": {
+     "title": "REM night cinema (adults: REM 21–30%)",
+     "lines": [
+      "{rem_time} of dream movies, {rem_pct} of the night. Great lineup.",
+      "Many studies link REM with memory processing. Last night’s show did well.",
+      "Dream time {rem_pct}, right in the good-sleep range.",
+      "Show’s over. Memories filed away."
+     ]
+    },
+    "S4.deep": {
+     "title": "Deep sleep fast-charge (compared with you only)",
+     "lines": [
+      "Deep sleep {deep_time}, {gap} more than usual. Fast-charge mode!",
+      "Deep sleep {deep_time}, about your usual. Nice and steady.",
+      "Deep sleep {gap} less than usual. Tired or too excited before bed? Take it easy tonight.",
+      "Deep sleep is your body’s fast charge. Watch estimates are best read as trends, not one night."
+     ],
+     "note": "Note: experts have no consensus on deep-sleep percentage, so we only compare with your usual."
+    },
+    "R1.sri": {
+     "title": "Sleep Regularity Index (compared with you only; no official bands)",
+     "lines": [
+      "Regularity this week: {sri}, {change} vs last week. Your body clock is getting punctual.",
+      "Same-ish bedtime, same-ish wake time. Your body loves that routine.",
+      "Regularity dipped a little. Things have been drifting; go easy on late weekend nights.",
+      "Like the moon rising on time, you were right on schedule this week."
+     ]
+    },
+    "R2.jetlag": {
+     "title": "Weekend jet lag (mid-sleep gap ≥1 h; the 1 h line is our own reminder)",
+     "lines": [
+      "Your weekend mid-sleep was {hours} later than weekdays, like flying to another time zone every week.",
+      "Mondays extra hard? Your weekend may be giving you jet lag.",
+      "Weekend lie-ins are fine; try to wake within an hour of your usual time.",
+      "{hours} of jet lag this week. Morning sunlight on the weekend helps reset the clock."
+     ]
+    },
+    "A1.met": {
+     "title": "Exercise goal met (150–300 min/week moderate)",
+     "lines": [
+      "{minutes} minutes of exercise this week, right in the WHO range. Amazing!",
+      "{minutes} minutes! Your heart and lungs are applauding.",
+      "Goal reached. Keep this rhythm; it helps with sleep too.",
+      "Just the right amount. Here’s a towel from me."
+     ]
+    },
+    "A1.below": {
+     "title": "Below goal (<150 min)",
+     "lines": [
+      "{minutes} minutes this week, {gap} to go to 150. A brisk 10 minutes a day will do it.",
+      "Any movement beats none. Even a lap around the block counts.",
+      "So close. One easy weekend hike would cover it.",
+      "On active days, nights tend to be more restful too."
+     ]
+    },
+    "A2.steps": {
+     "title": "Steps (60+: 6,000–8,000; under 60: 8,000–10,000 = benefit plateau)",
+     "lines": [
+      "{steps} steps yesterday. You reached the plateau where benefits level off.",
+      "{steps} steps. {gap} more to reach the plateau zone.",
+      "More steps aren’t magic past the plateau. Enjoying it matters most.",
+      "Little footprints covered {distance} km. I can’t keep up!"
+     ]
+    },
+    "A3.daylight": {
+     "title": "Daylight (personal comparison only, no standard)",
+     "lines": [
+      "{minutes} minutes in daylight, more than usual. Good for setting your body clock.",
+      "Not much sun today. Turn your face to the morning light for a few minutes tomorrow.",
+      "On your sunnier days you seem to fall asleep faster (your own pattern, not proof of cause).",
+      "Sunlight is a free body-clock tuner."
+     ]
+    },
+    "B1.same": {
+     "title": "Same as usual",
+     "lines": [
+      "Heart rate, breathing and wrist temperature all look like your usual. Nice and steady.",
+      "Everything’s in its usual place. Running smoothly today.",
+      "Your body is quietly doing its job. Nothing to flag.",
+      "Steady is good news too."
+     ]
+    },
+    "B1.different": {
+     "title": "Different from usual (7-day average clearly off your 28-day baseline; our own rule)",
+     "lines": [
+      "Your {metric} has been different from usual lately. Could be tiredness, alcohol or a cold coming on. Rest up.",
+      "{metric} looks a bit different these days. Note your recent sleep and mood.",
+      "A day or two of change is common. If it lasts several days, check with a doctor for peace of mind.",
+      "I only point out “different”. I don’t draw conclusions; that’s your doctor’s job."
+     ]
+    },
+    "H1.rhr": {
+     "title": "Resting heart rate (most adults 60–100 bpm)",
+     "lines": [
+      "Resting heart rate {value} bpm, within the usual adult range.",
+      "Resting heart rate {value}, a bit lower than your usual. Your heart is drumming at a relaxed pace.",
+      "Your resting heart rate has been above the usual adult range lately. If it continues, ask a doctor.",
+      "Very active people can be below 60. If you feel fine, no need to worry."
+     ]
+    }
+   },
+   "notices": [
+    "This app is for healthy-lifestyle reference only and does not diagnose or treat any condition. Talk to a doctor before making medical decisions.",
+    "Blood oxygen, wrist temperature and similar readings come from Apple Watch and are not for medical use.",
+    "Everything is calculated on your iPhone. Your health data is never uploaded."
+   ]
+  },
+  "ja": {
+   "states": {
+    "S1.ok": {
+     "title": "ちょうどいい（推奨範囲内）",
+     "lines": [
+      "ゆうべは{duration}ぐっすり。バッテリー満タン、今日は思いきり楽しんで！",
+      "{duration}！推奨範囲どまんなか。ごほうびのハンコ、ぽん。",
+      "温泉でいちばん気持ちいい瞬間みたいな、ちょうどいい眠り。",
+      "充電完了 ✓ 今日のあなたは一日もつよ。"
+     ]
+    },
+    "S1.short": {
+     "title": "ちょっと短め（推奨より少ない）",
+     "lines": [
+      "ゆうべは{duration}だけ。目安より{gap}少なめ。今日は無理しすぎないでね。",
+      "{duration}は、スマホを半分だけ充電して抜いたみたい。今夜は早めにつなごう？",
+      "ちょっとだけ睡眠の借金、{gap}。今夜少し返せばOK、一気に返さなくていいよ。",
+      "メモしたよ。今夜はいつもより15分早くお布団へ、どう？"
+     ]
+    },
+    "S1.long": {
+     "title": "たっぷり（推奨より多い）",
+     "lines": [
+      "{duration}、いつもよりかなり長め。寝だめ？それともお布団が気持ちよすぎた？",
+      "たまの長寝は借金返済だから大丈夫。毎日続くなら、体調を気にかけてみて。",
+      "お布団の魔法、強すぎ！今日はお日さまを浴びて目をさまそう。",
+      "たっぷり寝ても疲れが続くなら、お医者さんに相談するのもいいよ。"
+     ]
+    },
+    "S2.good": {
+     "title": "効率よし（85%以上）",
+     "lines": [
+      "ベッドにいた時間の{efficiency}がちゃんと睡眠。効率のチャンピオン！",
+      "寝つきよく、そのまま安定。睡眠効率{efficiency}、おみごと。",
+      "ベッドは眠る場所。それができてる、{efficiency}。",
+      "ベッドの時間をほとんどムダにしてない。いい眠りだったね。"
+     ]
+    },
+    "S2.fair": {
+     "title": "ふつう（75〜84%）",
+     "lines": [
+      "睡眠効率{efficiency}。ベッドで起きてる時間がちょっと多め。",
+      "ごろごろ寝返り？寝る前のスマホを少し減らしてみよう。",
+      "よい眠りの目安85%まであと少し。今夜は眠くなってからお布団へ。",
+      "ベッドで起きていた時間は{awake_time}。眠れないときは一度起きて座ってみて。"
+     ]
+    },
+    "S2.low": {
+     "title": "低め（74%以下）",
+     "lines": [
+      "睡眠効率{efficiency}。ベッドで起きてる時間が長かったね。おつかれさま。",
+      "横になっても眠れないのはつらいよね。昼に日光、夜はカフェイン控えめが助けになるよ。",
+      "そばにいるよ。無理に寝ようとせず、静かなことをして眠くなったら戻ってきて。",
+      "何週間も続くようなら、お医者さんに聞いてみると安心だよ。"
+     ]
+    },
+    "S3.few": {
+     "title": "夜中に起きない（1回以下、65歳以上は2回以下）",
+     "lines": [
+      "朝までほとんど起きずにぐっすり。小石みたいに眠ったね。",
+      "起きたのは{count}回だけ。おだやかな夜。",
+      "連続ドラマを一晩で一気見、途中で止まらなかった。",
+      "静かな夜で、カピバラもうらやましい。"
+     ]
+    },
+    "S3.many": {
+     "title": "夜中によく起きる（4回以上）",
+     "lines": [
+      "ゆうべは{count}回目がさめた。夜中に誰かがノックしてたみたい。",
+      "よく目がさめるなら、部屋が暑すぎ・明るすぎ・うるさすぎないかチェックしてみて。",
+      "目がさめても時計は見ないで。目を閉じてカピバラを数えよう。",
+      "よくあるなら記録しておいて、受診のときにこのページを見せてね。"
+     ]
+    },
+    "S4.rem": {
+     "title": "REM 夜の映画館（成人で REM 21〜30%）",
+     "lines": [
+      "夢の映画を{rem_time}上映、ひと晩の{rem_pct}。豪華なラインナップ。",
+      "REM は記憶の整理と関係があるという研究がたくさん。ゆうべの上映は大盛況。",
+      "夢の時間は{rem_pct}、よい睡眠の範囲にぴったり。",
+      "上映終了。記憶はちゃんとファイルにしまったよ。"
+     ]
+    },
+    "S4.deep": {
+     "title": "深い眠りで急速充電（自分とだけ比べる）",
+     "lines": [
+      "深い眠り{deep_time}、ふだんより{gap}多め。急速充電モード！",
+      "深い眠り{deep_time}、いつもどおり。安定してるね。",
+      "深い眠りがふだんより{gap}少なめ。疲れてた？寝る前にわくわくしすぎた？今夜はゆっくり。",
+      "深い眠りは体の急速充電。ウォッチの推定は一晩より流れで見てね。"
+     ],
+     "note": "注：深い眠りの割合は専門家の合意がないため、あなたのふだんとだけ比べます。"
+    },
+    "R1.sri": {
+     "title": "睡眠規則性指数 SRI（自分とだけ比べる、公式の区分なし）",
+     "lines": [
+      "今週の規則性は{sri}、先週より{change}。体内時計がどんどん正確に。",
+      "だいたい同じ時間に寝て、同じ時間に起きる。体はこの「いつもどおり」が大好き。",
+      "規則性が少し下がったよ。最近リズムがふわふわ、週末の夜ふかしはほどほどに。",
+      "月が決まった時間にのぼるみたいに、今週は時間どおりだったね。"
+     ]
+    },
+    "R2.jetlag": {
+     "title": "週末の時差ぼけ（睡眠の中央時刻の差が1時間以上。1時間は当アプリ独自の目安）",
+     "lines": [
+      "週末の睡眠の真ん中が平日より{hours}遅め。毎週ちがう国へ飛んでるみたい。",
+      "月曜日の朝が特につらい？週末に「時差ぼけ」してるのかも。",
+      "週末の寝坊はOK。起きる時間はいつもとの差を1時間以内にするのがおすすめ。",
+      "今週の時差は{hours}。週末の朝、お日さまを浴びると体内時計が合いやすいよ。"
+     ]
+    },
+    "A1.met": {
+     "title": "運動の目安クリア（週150〜300分の中強度）",
+     "lines": [
+      "今週の運動は{minutes}分。WHO の推奨範囲に入ったよ、すごい！",
+      "{minutes}分！心臓と肺が拍手してる。",
+      "目標クリア。このリズムを続けると、夜もぐっすりしやすいよ。",
+      "ちょうどいい運動量。タオルどうぞ。"
+     ]
+    },
+    "A1.below": {
+     "title": "目安に届かない（150分未満）",
+     "lines": [
+      "今週の運動は{minutes}分、150分まであと{gap}。毎日10分の早歩きで届くよ。",
+      "動かないより、少しでも動くほうがいい。近所をひと回りでもOK。",
+      "あと少し。週末に軽いハイキングをすれば届くよ。",
+      "よく動いた日は、夜もぐっすりしやすいよ。"
+     ]
+    },
+    "A2.steps": {
+     "title": "歩数（60歳以上 6,000〜8,000歩、60歳未満 8,000〜10,000歩で効果が頭打ち）",
+     "lines": [
+      "きのうは{steps}歩。効果が頭打ちになるゾーンに到着！",
+      "{steps}歩。あと{gap}歩でそのゾーンに届くよ。",
+      "ゾーンを超えたら歩数は魔法じゃない。楽しく歩けるのがいちばん。",
+      "小さな足あとが{distance}km分。もう追いつけない〜。"
+     ]
+    },
+    "A3.daylight": {
+     "title": "日光（自分との比較のみ、基準なし）",
+     "lines": [
+      "今日は{minutes}分お日さまを浴びたね、いつもより多め。体内時計が合いやすくなるよ。",
+      "今日はお日さま少なめ。明日の朝、数分だけ顔を光に向けてみて。",
+      "日光をたくさん浴びた日は、寝つきが少し早いみたい（あなたのデータの傾向で、原因とは限らないよ）。",
+      "お日さまは無料の体内時計チューナー。"
+     ]
+    },
+    "B1.same": {
+     "title": "いつもどおり",
+     "lines": [
+      "心拍・呼吸・手首の温度、どれもいつもどおり。安定してるね。",
+      "ぜんぶいつもの場所に。今日も順調。",
+      "体は静かにお仕事中。お知らせはないよ。",
+      "安定しているのも、いいニュース。"
+     ]
+    },
+    "B1.different": {
+     "title": "いつもと違う（直近7日が28日間の基準から大きくずれた時。当アプリ独自ルール）",
+     "lines": [
+      "最近、{metric}がいつもと少し違うよ。疲れ、お酒、かぜのひき始めかも。まずはゆっくり休んで。",
+      "{metric}がここ数日ちょっと違う。最近の睡眠や気分をメモしておこう。",
+      "1〜2日の変化はよくあること。何日も続くなら、お医者さんに聞くと安心。",
+      "カピバラは「いつもと違う」を伝えるだけ。判断はお医者さんにおまかせ。"
+     ]
+    },
+    "H1.rhr": {
+     "title": "安静時心拍数（多くの成人で 60〜100 回/分）",
+     "lines": [
+      "安静時心拍数は{value}回/分、一般的な成人の範囲内。",
+      "安静時心拍数{value}、ふだんより少し低め。心臓がのんびり太鼓をたたいてる。",
+      "最近、安静時心拍数が一般的な成人の範囲より高め。続くようならお医者さんに相談を。",
+      "よく運動する人は60未満のことも。体調に問題がなければ心配いらないよ。"
+     ]
+    }
+   },
+   "notices": [
+    "本アプリは健康的な生活のための参考情報です。病気の診断や治療はできません。医療に関する判断は医師にご相談ください。",
+    "血中酸素や手首の温度などの値は Apple Watch によるもので、医療用ではありません。",
+    "計算はすべて iPhone の中で行い、健康データを外部に送信することはありません。"
+   ]
+  }
+ }
+}

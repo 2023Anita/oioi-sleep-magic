@@ -1,0 +1,125 @@
+default_platform(:ios)
+
+PROJECT = "SleepMagic.xcodeproj"
+SCHEME = "SleepMagic"
+TEAM_ID = "Q363G77A3C"
+APP_ID = "com.oioiacademy.sleepmagic"
+WIDGET_ID = "com.oioiacademy.sleepmagic.widgets"
+APP_GROUP = "group.com.oioiacademy.sleepmagic"
+# Existing "Apple Distribution: Lixin Yin" certificate. Its .p12 lives only in the encrypted
+# repo secrets IOS_DIST_P12 / IOS_DIST_P12_PASSWORD (never in this public repo).
+CERT_ID = "J6DKR537D6"
+KEYCHAIN = "fastlane_tmp_keychain"
+
+TARGETS = {
+  "SleepMagic" => APP_ID,
+  "SleepMagicWidgets" => WIDGET_ID
+}
+
+def profile_name(bundle_id)
+  "OiOi SleepMagic AppStore #{bundle_id}"
+end
+
+platform :ios do
+  desc "Make sure both App IDs exist with the capabilities the entitlements need"
+  private_lane :ensure_app_ids do |options|
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: options[:api_key])
+    caps = Spaceship::ConnectAPI::BundleIdCapability::Type
+    wanted = {
+      APP_ID => ["OiOi Sleep Magic", [caps::APP_GROUPS, caps::HEALTHKIT]],
+      WIDGET_ID => ["OiOi Sleep Magic Widgets", [caps::APP_GROUPS]]
+    }
+    wanted.each do |identifier, (name, capabilities)|
+      begin
+        bundle_id = Spaceship::ConnectAPI::BundleId.find(identifier)
+        if bundle_id.nil?
+          UI.message("Registering App ID #{identifier}")
+          bundle_id = Spaceship::ConnectAPI::BundleId.create(name: name, platform: Spaceship::ConnectAPI::BundleIdPlatform::IOS, identifier: identifier)
+        end
+        existing = bundle_id.get_capabilities.map(&:capability_type)
+        capabilities.each do |cap|
+          next if existing.include?(cap)
+          UI.message("Enabling #{cap} on #{identifier}")
+          bundle_id.create_capability(cap)
+        end
+      rescue => e
+        UI.important("Could not verify App ID #{identifier}: #{e.message}")
+      end
+    end
+  end
+
+  desc "Sign with the distribution cert from secrets + API-fetched App Store profiles, archive, upload to TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_P8"),
+      is_key_content_base64: !ENV["ASC_KEY_P8"].to_s.include?("BEGIN PRIVATE KEY"),
+      in_house: false
+    )
+
+    ensure_app_ids(api_key: api_key)
+
+    import_certificate(
+      certificate_path: ENV.fetch("DIST_P12_PATH"),
+      certificate_password: ENV.fetch("IOS_DIST_P12_PASSWORD"),
+      keychain_name: KEYCHAIN,
+      keychain_password: ""
+    )
+
+    TARGETS.each_value do |bundle_id|
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: bundle_id,
+        team_id: TEAM_ID,
+        cert_id: CERT_ID,
+        provisioning_name: profile_name(bundle_id),
+        ignore_profiles_with_different_name: true,
+        # Set repo variable SIGH_FORCE=true once after changing capabilities.
+        force: ENV["SIGH_FORCE"] == "true",
+        output_path: "build/profiles",
+        filename: "#{bundle_id}.mobileprovision"
+      )
+    end
+
+    TARGETS.each do |target, bundle_id|
+      update_code_signing_settings(
+        use_automatic_signing: false,
+        path: PROJECT,
+        targets: [target],
+        team_id: TEAM_ID,
+        bundle_identifier: bundle_id,
+        profile_name: profile_name(bundle_id),
+        code_sign_identity: "Apple Distribution"
+      )
+    end
+
+    build_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+      clean: true,
+      output_directory: "build/export",
+      buildlog_path: "build/logs",
+      export_method: "app-store",
+      xcargs: "CURRENT_PROJECT_VERSION=#{ENV.fetch('GITHUB_RUN_NUMBER', '1')} DEVELOPMENT_TEAM=#{TEAM_ID}",
+      export_options: {
+        method: "app-store",
+        signingStyle: "manual",
+        teamID: TEAM_ID,
+        provisioningProfiles: {
+          APP_ID => profile_name(APP_ID),
+          WIDGET_ID => profile_name(WIDGET_ID)
+        },
+        uploadSymbols: true
+      }
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
