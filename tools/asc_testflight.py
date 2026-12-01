@@ -116,11 +116,13 @@ def step_status(aid):
 
 def step_invite(aid):
     """Re-send the TestFlight invitation for this app (e.g. after the tester tapped Stop Testing)."""
-    ex = call("GET", f"/v1/betaTesters?filter[email]={TESTER['email']}&limit=5&include=apps,betaGroups")
-    if not ex or not ex["data"]:
-        print("Tester record not found"); return
-    t = ex["data"][0]
-    print(f"Tester {t['id']} attrs={json.dumps(t['attributes'])} rel_apps={json.dumps(t['relationships'].get('apps',{}).get('data'))}")
+    g = internal_group(aid, create=False)
+    members = call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=200")["data"]
+    ms = [m for m in members if m["attributes"].get("email", "").lower() == TESTER["email"].lower()]
+    if not ms:
+        print("Tester not in group"); return
+    t = ms[0]
+    print(f"Tester {t['id']} attrs={json.dumps(t['attributes'])}")
     res = call("POST", "/v1/betaTesterInvitations", {"data": {"type": "betaTesterInvitations", "relationships": {
         "app": {"data": {"type": "apps", "id": aid}}, "betaTester": {"data": {"type": "betaTesters", "id": t["id"]}}}}})
     print("Invitation sent" if res is not None else "Invitation failed")
