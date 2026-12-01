@@ -9,6 +9,7 @@ Steps (argv, comma separated):
   shots    replace the 6.9" iPhone (APP_IPHONE_67) screenshots in every locale
   cancel   cancel the open review submission (Remove from Review) and wait until editable
   submit   create a review submission with the version and submit it for review
+  release  release an approved version (PENDING_DEVELOPER_RELEASE) to the App Store; only on explicit owner OK
 App Privacy, price and availability are set in the App Store Connect website (no public API for privacy).
 Release type is always MANUAL: nothing goes live without a human pressing Release.
 """
@@ -303,6 +304,23 @@ def step_submit(aid):
     if r:
         print(f"SUBMITTED: reviewSubmission {sub['id']} state={r['data']['attributes']['state']}")
     time.sleep(10)
+    version(aid)
+
+
+def step_release(aid):
+    """Release the approved version that waits in PENDING_DEVELOPER_RELEASE. Never releases anything else."""
+    d = call("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&limit=10")
+    ready = [v for v in d["data"] if (v["attributes"].get("appVersionState") or v["attributes"].get("appStoreState"))
+             in ("PENDING_DEVELOPER_RELEASE", "PENDING_RELEASE")]
+    if not ready:
+        version(aid)
+        sys.exit("No version waits for developer release; nothing released")
+    v = ready[0]
+    print(f"Releasing {v['attributes']['versionString']} id={v['id']}")
+    r = call("POST", "/v1/appStoreVersionReleaseRequests", {"data": {"type": "appStoreVersionReleaseRequests",
+             "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+    print("RELEASE REQUEST:", r and r["data"]["id"])
+    time.sleep(15)
     version(aid)
 
 
