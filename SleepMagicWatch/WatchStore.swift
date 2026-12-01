@@ -8,7 +8,7 @@ import WidgetKit
 final class WatchStore: NSObject, ObservableObject {
     static let shared = WatchStore()
 
-    @Published private(set) var payload: WatchPayload? = WatchPayload.load()
+    @Published private(set) var payload: WatchPayload? = WatchDemo.payload ?? WatchPayload.load()
 
     func activate() {
         guard WCSession.isSupported() else { return }
