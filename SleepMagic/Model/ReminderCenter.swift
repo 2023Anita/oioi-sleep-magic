@@ -85,6 +85,8 @@ final class ReminderCenter: ObservableObject {
             content.sound = .default
             content.interruptionLevel = .active
             content.threadIdentifier = "sm." + p.kind.rawValue
+            // The Apple Watch app draws its own capybara look for these categories.
+            content.categoryIdentifier = "sm." + p.kind.rawValue
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: p.fireDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: p.id, content: content, trigger: trigger))

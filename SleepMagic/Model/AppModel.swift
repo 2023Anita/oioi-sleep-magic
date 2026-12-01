@@ -88,6 +88,7 @@ final class AppModel: ObservableObject {
         let reminders = ReminderCenter.shared
         reminders.updateAutoOnset(ReminderPlanner.averageOnset(starts, calendar: calendar))
         await reminders.reschedule()
+        publishWatch(d)
     }
 
     // MARK: Lines
@@ -148,12 +149,35 @@ final class AppModel: ObservableObject {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Sends last night's result to the Apple Watch app (score, line, pose, the week's moons
+    /// and the bedtime reminder). Nothing else leaves the phone, and nothing goes online.
+    private func publishWatch(_ d: DailyReport) {
+        let e = engine
+        let goal = e.durationBand(age: e.effectiveAge(snapshot.age).age).minMinutes
+        let moons: [Double] = (weekly?.days ?? []).map { day in
+            guard let m = weekly?.nights[day]?.asleepMinutes else { return -1 }
+            return MoonMath.litFraction(asleepMinutes: m, goalMinutes: goal)
+        }
+        let r = ReminderCenter.shared
+        let payload = WatchPayload(score: d.score?.value,
+                                   line: insight(d.sleepDuration)?.line ?? "",
+                                   asleepMinutes: d.night?.asleepMinutes,
+                                   pose: pose.rawValue,
+                                   moons: moons,
+                                   bedtimeTarget: r.settings.bedtimeOn ? r.targetBedtime : nil,
+                                   bedtimeReminder: r.settings.bedtimeOn ? r.bedtimeFire : nil,
+                                   lang: lang,
+                                   updated: Date())
+        WatchBridge.shared.publish(payload)
+    }
+
     /// Settings → Delete data: the local cache, settings and the widget snapshot.
     /// (Apple Health data is not touched; the app cannot write or delete it.)
     func deleteAllData(context: ModelContext) {
         try? context.delete(model: DayRecord.self)
         try? context.save()
         SharedSnapshot.clear()
+        WatchBridge.shared.clear()
         for key in ["sm.ageBand", "sm.onboarded", "sm.healthAsked"] {
             UserDefaults.standard.removeObject(forKey: key)
         }

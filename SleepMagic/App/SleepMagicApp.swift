@@ -8,6 +8,7 @@ struct SleepMagicApp: App {
 
     init() {
         AppLocalization.install()
+        WatchBridge.shared.activate()
         container = Persistence.makeContainer(inMemory: Demo.active)
     }
 

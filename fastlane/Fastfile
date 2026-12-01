@@ -5,6 +5,8 @@ SCHEME = "SleepMagic"
 TEAM_ID = "Q363G77A3C"
 APP_ID = "com.oioiacademy.sleepmagic"
 WIDGET_ID = "com.oioiacademy.sleepmagic.widgets"
+WATCH_ID = "com.oioiacademy.sleepmagic.watchkitapp"
+WATCH_WIDGET_ID = "com.oioiacademy.sleepmagic.watchkitapp.widgets"
 APP_GROUP = "group.com.oioiacademy.sleepmagic"
 # Existing "Apple Distribution: Lixin Yin" certificate. Its .p12 lives only in the encrypted
 # repo secrets IOS_DIST_P12 / IOS_DIST_P12_PASSWORD (never in this public repo).
@@ -13,7 +15,9 @@ KEYCHAIN = "fastlane_tmp_keychain"
 
 TARGETS = {
   "SleepMagic" => APP_ID,
-  "SleepMagicWidgets" => WIDGET_ID
+  "SleepMagicWidgets" => WIDGET_ID,
+  "SleepMagicWatch" => WATCH_ID,
+  "SleepMagicWatchWidgets" => WATCH_WIDGET_ID
 }
 
 def profile_name(bundle_id)
@@ -27,7 +31,9 @@ platform :ios do
     caps = Spaceship::ConnectAPI::BundleIdCapability::Type
     wanted = {
       APP_ID => ["OiOi Sleep Magic", [caps::APP_GROUPS, caps::HEALTHKIT]],
-      WIDGET_ID => ["OiOi Sleep Magic Widgets", [caps::APP_GROUPS]]
+      WIDGET_ID => ["OiOi Sleep Magic Widgets", [caps::APP_GROUPS]],
+      WATCH_ID => ["OiOi Sleep Magic Watch", [caps::APP_GROUPS]],
+      WATCH_WIDGET_ID => ["OiOi Sleep Magic Watch Widgets", [caps::APP_GROUPS]]
     }
     wanted.each do |identifier, (name, capabilities)|
       begin
@@ -111,7 +117,9 @@ platform :ios do
         teamID: TEAM_ID,
         provisioningProfiles: {
           APP_ID => profile_name(APP_ID),
-          WIDGET_ID => profile_name(WIDGET_ID)
+          WIDGET_ID => profile_name(WIDGET_ID),
+          WATCH_ID => profile_name(WATCH_ID),
+          WATCH_WIDGET_ID => profile_name(WATCH_WIDGET_ID)
         },
         uploadSymbols: true
       }

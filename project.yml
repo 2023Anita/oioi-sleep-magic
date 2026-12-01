@@ -5,12 +5,13 @@ options:
   developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
+    watchOS: "10.0"
   createIntermediateGroups: true
   groupSortPosition: top
 
 settings:
   base:
-    MARKETING_VERSION: 1.0.0
+    MARKETING_VERSION: 1.1.0
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: Q363G77A3C
@@ -37,7 +38,15 @@ targets:
       - target: SleepMagicWidgets
         embed: true
         codeSign: true
+      # Apple Watch companion (single-target watch app), copied into SleepMagic.app/Watch.
+      - target: SleepMagicWatch
+        embed: true
+        codeSign: true
+        copy:
+          destination: productsDirectory
+          subpath: $(CONTENTS_FOLDER_PATH)/Watch
       - sdk: HealthKit.framework
+      - sdk: WatchConnectivity.framework
     settings:
       base:
         PRODUCT_NAME: SleepMagic
@@ -79,6 +88,64 @@ targets:
         ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
 
+  # Apple Watch app: shows what the iPhone computed (no HealthKit on the watch).
+  SleepMagicWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: SleepMagicWatch
+      - path: Shared/SharedSnapshot.swift
+      - path: Shared/WatchPayload.swift
+      - path: Watch/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - target: SleepMagicWatchWidgets
+        embed: true
+        codeSign: true
+      - sdk: WatchConnectivity.framework
+    settings:
+      base:
+        PRODUCT_NAME: SleepMagicWatch
+        PRODUCT_BUNDLE_IDENTIFIER: com.oioiacademy.sleepmagic.watchkitapp
+        INFOPLIST_FILE: Watch/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Watch/SleepMagicWatch.entitlements
+        SDKROOT: watchos
+        TARGETED_DEVICE_FAMILY: "4"
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+
+  # Watch complications (WidgetKit accessory families).
+  SleepMagicWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: SleepMagicWatchWidgets
+      - path: Shared/SharedSnapshot.swift
+      - path: Shared/WatchPayload.swift
+      - path: SleepMagicWatch/WatchText.swift
+      - path: Watch/WidgetsPrivacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: SleepMagicWatchWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.oioiacademy.sleepmagic.watchkitapp.widgets
+        INFOPLIST_FILE: Watch/WidgetsInfo.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Watch/SleepMagicWatchWidgets.entitlements
+        SDKROOT: watchos
+        TARGETED_DEVICE_FAMILY: "4"
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+
   # Hostless logic tests: the pure rules engine is compiled straight into the test bundle.
   SleepMagicTests:
     type: bundle.unit-test
@@ -104,6 +171,8 @@ schemes:
       targets:
         SleepMagic: all
         SleepMagicWidgets: all
+        SleepMagicWatch: all
+        SleepMagicWatchWidgets: all
     run:
       config: Debug
     test:
