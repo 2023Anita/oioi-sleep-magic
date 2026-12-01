@@ -114,9 +114,21 @@ def step_status(aid):
         print(f"Added build {newest['id']} to {GROUP_NAME}")
 
 
+def step_invite(aid):
+    """Re-send the TestFlight invitation for this app (e.g. after the tester tapped Stop Testing)."""
+    ex = call("GET", f"/v1/betaTesters?filter[email]={TESTER['email']}&limit=5&include=apps,betaGroups")
+    if not ex or not ex["data"]:
+        print("Tester record not found"); return
+    t = ex["data"][0]
+    print(f"Tester {t['id']} attrs={json.dumps(t['attributes'])} rel_apps={json.dumps(t['relationships'].get('apps',{}).get('data'))}")
+    res = call("POST", "/v1/betaTesterInvitations", {"data": {"type": "betaTesterInvitations", "relationships": {
+        "app": {"data": {"type": "apps", "id": aid}}, "betaTester": {"data": {"type": "betaTesters", "id": t["id"]}}}}})
+    print("Invitation sent" if res is not None else "Invitation failed")
+
+
 if __name__ == "__main__":
     steps = (sys.argv[1] if len(sys.argv) > 1 else "group,status").split(",")
     aid = app_id()
     for s in steps:
         print(f"== {s}")
-        {"group": step_group, "status": step_status}[s.strip()](aid)
+        {"group": step_group, "status": step_status, "invite": step_invite}[s.strip()](aid)
