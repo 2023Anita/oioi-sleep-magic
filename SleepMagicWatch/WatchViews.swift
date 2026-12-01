@@ -71,8 +71,8 @@ struct NightSky: View {
                     let c = CGPoint(x: pool.x * size.width, y: pool.y * size.height)
                     let rx = size.width * 0.62, ry = size.height * 0.16
                     g.fill(Path(ellipseIn: CGRect(x: c.x - rx, y: c.y - ry, width: rx * 2, height: ry * 2)),
-                           with: .radialGradient(Gradient(colors: [Color(hex: 0xFFD682, opacity: 0.28), Color(hex: 0xFFD682, opacity: 0)]),
-                                                 center: c, startRadius: 0, endRadius: rx))
+                           with: .radialGradient(Gradient(colors: [Color(hex: 0xFFD682, opacity: 0.16), Color(hex: 0xFFD682, opacity: 0.05), Color(hex: 0xFFD682, opacity: 0)]),
+                                                 center: c, startRadius: 0, endRadius: rx * 0.98))
                 }
             }
         }
@@ -157,7 +157,7 @@ struct MorningPage: View {
             ZStack(alignment: .topLeading) {
                 CapyRigView(script: .morning(final: finalPose, celebrate: celebrate), start: start, height: h * 0.56)
                     .frame(width: w * 0.92, height: h * 0.78)
-                    .offset(x: w * 0.22, y: h * 0.24)
+                    .offset(x: w * 0.26, y: h * 0.24)
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text(WT.s("moonScore", lang))
@@ -324,8 +324,9 @@ struct BedtimePage: View {
             let h = geo.size.height
             VStack(spacing: 0) {
                 ZStack(alignment: .topLeading) {
-                    CapyRigView(script: .bedtime(goToBed: wentToBed), start: start, height: h * 0.50)
+                    CapyRigView(script: .bedtime(goToBed: wentToBed), start: start, height: h * 0.48)
                         .frame(width: w, height: h * 0.60)
+                        .offset(x: wentToBed == nil && p.bedtimeTarget != nil ? w * 0.22 : 0)
                     if wentToBed == nil, let target = p.bedtimeTarget {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(WT.s("bedtime", lang))
