@@ -18,7 +18,6 @@ final class CapyNotificationController: WKUserNotificationHostingController<Capy
         titleText = c.title
         bodyText = c.body
         category = c.categoryIdentifier
-        setNeedsBodyUpdate()
     }
 }
 
