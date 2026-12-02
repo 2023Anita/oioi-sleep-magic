@@ -18,6 +18,8 @@ enum WT {
         "slept": ["en": "Slept {d}", "zh-Hans": "睡了 {d}", "ja": "{d} 眠りました"],
         "weekMoons": ["en": "This week's moons", "zh-Hans": "本周月相", "ja": "今週の月"],
         "fullMoons": ["en": "{n} full moons", "zh-Hans": "{n} 个满月", "ja": "満月 {n} 個"],
+        "fullMoonsUnit": ["en": "full moons", "zh-Hans": "个满月", "ja": "回の満月"],
+        "fullMoonsZero": ["en": "Your first full moon is on its way", "zh-Hans": "第一个满月，正在路上", "ja": "最初の満月はもうすぐ"],
         "fullMoonsShort": ["en": "{n} full this week", "zh-Hans": "本周 {n} 个满月", "ja": "今週の満月 {n}"],
         "bedtime": ["en": "Bedtime", "zh-Hans": "睡觉时间", "ja": "おやすみ時間"],
         "reminderAt": ["en": "I'll tap you at {t}", "zh-Hans": "{t} 我会轻轻震你一下", "ja": "{t} にそっとお知らせ"],
