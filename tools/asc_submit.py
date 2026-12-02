@@ -331,6 +331,15 @@ def step_watchshots(aid):
     print("Watch screenshots still processing:", [(l, f) for l, f, _ in pending])
 
 
+def step_autorelease(aid):
+    """Owner asked to go live as soon as Apple approves: set releaseType AFTER_APPROVAL on the version in review."""
+    v = version(aid)
+    r = call("PATCH", f"/v1/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"],
+             "attributes": {"releaseType": "AFTER_APPROVAL"}}})
+    print("AUTORELEASE:", r and r["data"]["attributes"].get("releaseType"))
+    version(aid)
+
+
 def step_cancel(aid):
     """Remove the version from review: cancel the open review submission, wait until the version is editable."""
     rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=10")
