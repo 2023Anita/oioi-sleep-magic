@@ -20,6 +20,9 @@ struct CapyView: View {
     @State private var reaction: CapyPose?
     @State private var hop: CGFloat = 0
     @State private var taps = 0
+    /// The pose being faded out and when the swap started (crossfade drawn in the canvas).
+    @State private var previous: CapyPose?
+    @State private var swappedAt = Date.distantPast
 
     private var shown: CapyPose { reaction ?? pose }
 
@@ -37,6 +40,7 @@ struct CapyView: View {
         .contentShape(Rectangle())
         .onTapGesture { if interactive { react() } }
         .onChange(of: poke) { _, _ in react() }
+        .onChange(of: shown) { old, _ in previous = old; swappedAt = Date() }
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
         .accessibilityHidden(true)
     }
@@ -64,7 +68,21 @@ struct CapyView: View {
             still.opacity(0)
                 .overlay(alignment: .bottom) {
                     Canvas { ctx, size in
-                        for f in Self.rigFrames(p, t: t) {
+                        // New pose fades in fast, the old one leaves a beat later, so the body
+                        // never thins out mid-swap; a small squash sells the change.
+                        let dt = Date().timeIntervalSince(swappedAt)
+                        let inA = Ease.smooth(dt / 0.25)
+                        if let prev = previous, dt < 0.5 {
+                            for var f in Self.rigFrames(prev, t: t) {
+                                f.alpha *= 1 - Ease.smooth((dt - 0.15) / 0.3)
+                                Rig.draw(f, in: ctx, size: size, height: height)
+                            }
+                        }
+                        for var f in Self.rigFrames(p, t: t) {
+                            f.alpha *= inA
+                            let squash = 0.05 * Ease.wiggle(dt, k: 4, w: 9)
+                            f.sy -= squash
+                            f.sx += squash * 0.6
                             Rig.draw(f, in: ctx, size: size, height: height)
                         }
                     }
@@ -72,12 +90,9 @@ struct CapyView: View {
                     // Rig.draw stands the feet 3% above the canvas bottom; line them up with the picture.
                     .offset(y: canvasH * 0.03)
                     .allowsHitTesting(false)
-                    .id(p)
-                    .transition(.opacity)
                 }
                 .offset(y: hop)
         }
-        .animation(.easeInOut(duration: 0.5), value: p)
     }
 
     /// The resting loop of a pose, with a soft blink when the pose has an eyes-closed twin.
