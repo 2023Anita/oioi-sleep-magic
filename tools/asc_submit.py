@@ -3,6 +3,8 @@
 
 Reads appstore/metadata.json and appstore/screenshots/<locale>/*.png.
 Steps (argv, comma separated):
+  newversion  create the App Store version META["version"] if it does not exist yet (copies the live metadata)
+  watchshots  replace Apple Watch screenshots from appstore/watch/<locale>/{series,ultra}/*.png
   check    print app / version / build / localizations / review submission state
   meta     version 1.0.0 (copyright, MANUAL release, build), categories, age rating, content rights,
            app-info + version localizations (en-US, ja, zh-Hans), review details
@@ -115,6 +117,8 @@ def step_check(aid):
 
 def step_meta(aid):
     v = version(aid)
+    if v["attributes"]["versionString"] != META["version"]:
+        sys.exit(f"Editable version is {v['attributes']['versionString']}, expected {META['version']}; run newversion first")
     vid = v["id"]
     b = build(aid)
     if b["attributes"]["processingState"] != "VALID":
@@ -172,6 +176,8 @@ def step_meta(aid):
     for loc, d in META["locales"].items():
         attrs = {"description": d["description"], "keywords": d["keywords"], "promotionalText": d["promotionalText"],
                  "supportUrl": META["supportUrl"]}
+        if d.get("whatsNew") and META["version"] != "1.0.0":
+            attrs["whatsNew"] = d["whatsNew"]
         if loc in vlocs:
             r = call("PATCH", f"/v1/appStoreVersionLocalizations/{vlocs[loc]['id']}", {"data": {"type": "appStoreVersionLocalizations",
                      "id": vlocs[loc]["id"], "attributes": attrs}})
@@ -254,6 +260,75 @@ def step_shots(aid):
             break
         time.sleep(6)
     print("Screenshots still processing:", [(l, f) for l, f, _ in pending])
+
+
+def step_newversion(aid):
+    d = call("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&filter[versionString]={META['version']}&limit=5")
+    if d and d["data"]:
+        print(f"Version {META['version']} exists id={d['data'][0]['id']}")
+        return
+    r = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {
+        "platform": "IOS", "versionString": META["version"], "copyright": META["copyright"], "releaseType": "MANUAL"},
+        "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+    if not r:
+        sys.exit("Could not create the new version")
+    print(f"Created version {META['version']} id={r['data']['id']}")
+    time.sleep(5)
+    version(aid)
+
+
+WATCH_TYPES = {"series": "APP_WATCH_SERIES_10", "ultra": "APP_WATCH_ULTRA"}
+
+
+def step_watchshots(aid):
+    v = version(aid)
+    if v["attributes"]["versionString"] != META["version"]:
+        sys.exit(f"Editable version is {v['attributes']['versionString']}, expected {META['version']}")
+    vlocs = {l["attributes"]["locale"]: l for l in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
+    pending = []
+    for loc in META["locales"]:
+        if loc not in vlocs:
+            print(f"No version localization {loc}")
+            continue
+        lid = vlocs[loc]["id"]
+        sets = call("GET", f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets?include=appScreenshots")
+        src_loc = {"en-US": "en"}.get(loc, loc)
+        for kind, dtype in WATCH_TYPES.items():
+            folder = os.path.join(ROOT, "appstore", "watch", src_loc, kind)
+            if not os.path.isdir(folder):
+                print(f"skip {loc}/{kind}: no folder")
+                continue
+            target = next((s for s in sets["data"] if s["attributes"]["screenshotDisplayType"] == dtype), None)
+            if target:
+                for old in target["relationships"]["appScreenshots"].get("data") or []:
+                    call("DELETE", f"/v1/appScreenshots/{old['id']}")
+                set_id = target["id"]
+            else:
+                r = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {
+                    "screenshotDisplayType": dtype}, "relationships": {"appStoreVersionLocalization": {
+                    "data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})
+                if not r:
+                    continue
+                set_id = r["data"]["id"]
+            for f in sorted(os.listdir(folder)):
+                sid = upload(set_id, os.path.join(folder, f))
+                print(f"Uploaded {loc}/{kind}/{f} -> {sid}")
+                if sid:
+                    pending.append((loc, f"{kind}/{f}", sid))
+    for _ in range(40):
+        left = []
+        for loc, f, sid in pending:
+            st = call("GET", f"/v1/appScreenshots/{sid}")["data"]["attributes"].get("assetDeliveryState", {})
+            if st.get("state") == "FAILED":
+                print(f"ERROR screenshot {loc}/{f} FAILED: {st.get('errors')}")
+                FAILED.append(f"screenshot {loc}/{f}")
+            elif st.get("state") != "COMPLETE":
+                left.append((loc, f, sid))
+        pending = left
+        if not pending:
+            break
+        time.sleep(6)
+    print("Watch screenshots still processing:", [(l, f) for l, f, _ in pending])
 
 
 def step_cancel(aid):
