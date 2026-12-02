@@ -108,7 +108,10 @@ struct WatchRoot: View {
 /// moonlight bottom-right. Scrolling on (Digital Crown) shows the whole sentence.
 struct MorningPage: View {
     let p: WatchPayload
+    /// When the page appeared: drives the score count-up (once per visit).
     @State private var start = Date()
+    /// When the capybara's wake-up started: a tap replays only this, the score stays put.
+    @State private var capyStart = Date()
 
     private var lang: String { WT.lang(p) }
     private var celebrate: Bool { (p.score ?? 0) >= 85 }
@@ -146,7 +149,7 @@ struct MorningPage: View {
             .scrollIndicators(.hidden)
         }
         .background(NightSky(pool: UnitPoint(x: 0.62, y: 0.93)).ignoresSafeArea())
-        .onAppear { start = Date() }
+        .onAppear { start = Date(); capyStart = start }
     }
 
     @ViewBuilder
@@ -155,7 +158,7 @@ struct MorningPage: View {
             let t = tl.date.timeIntervalSince(start)
             let fill = Ease.inOut((t - 2.3) / 1.6)
             ZStack(alignment: .topLeading) {
-                CapyRigView(script: .morning(final: finalPose, celebrate: celebrate), start: start, height: h * 0.56)
+                CapyRigView(script: .morning(final: finalPose, celebrate: celebrate), start: capyStart, height: h * 0.56)
                     .frame(width: w * 0.92, height: h * 0.78)
                     .offset(x: w * 0.26, y: h * 0.24)
 
@@ -197,7 +200,7 @@ struct MorningPage: View {
             }
             .frame(width: w, height: h, alignment: .topLeading)
             .contentShape(Rectangle())
-            .onTapGesture { start = Date() }          // tap to watch it wake up again
+            .onTapGesture { capyStart = Date() }      // tap: the capybara wakes up again; score and text stay
         }
     }
 }
