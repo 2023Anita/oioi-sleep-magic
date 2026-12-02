@@ -42,7 +42,6 @@ jobs:
             -project SleepMagic.xcodeproj \
             -scheme SleepMagic \
             -configuration Debug \
-            -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \

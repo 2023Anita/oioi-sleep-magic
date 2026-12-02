@@ -5,8 +5,8 @@ enum CapyFX: Equatable {
     case none, fireflies, stars, lantern, zzz
 }
 
-/// The animated capybara: breathing, sway/bob, periodic blink (poses with a blink frame),
-/// crossfade when the pose changes, and a hop + wave/yawn when tapped.
+/// The animated capybara: joint rig (breathing, head, hat, arms), periodic blink (poses with a
+/// blink frame), crossfade when the pose changes, and a hop + wave/yawn when tapped.
 /// Reduce Motion: a still pose, no particles (a tap still swaps the pose, without the hop).
 struct CapyView: View {
     var pose: CapyPose
@@ -20,6 +20,9 @@ struct CapyView: View {
     @State private var reaction: CapyPose?
     @State private var hop: CGFloat = 0
     @State private var taps = 0
+    /// The pose being faded out and when the swap started (crossfade drawn in the canvas).
+    @State private var previous: CapyPose?
+    @State private var swappedAt = Date.distantPast
 
     private var shown: CapyPose { reaction ?? pose }
 
@@ -37,6 +40,7 @@ struct CapyView: View {
         .contentShape(Rectangle())
         .onTapGesture { if interactive { react() } }
         .onChange(of: poke) { _, _ in react() }
+        .onChange(of: shown) { old, _ in previous = old; swappedAt = Date() }
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
         .accessibilityHidden(true)
     }
@@ -48,39 +52,56 @@ struct CapyView: View {
             .frame(height: height)
     }
 
+    /// Joint animation (the same mesh-warp rig as the watch, Rig/CapyRig.swift): head, hat,
+    /// arms and tail move on their own, a beat behind the body, so it reads as alive even small.
+    /// The still picture keeps the layout; the rig draws over it in a slightly larger canvas so
+    /// a hop or a waving arm is never clipped.
     private func animated(t: Double) -> some View {
         let p = shown
-        let calm = p == .sleep || p == .tuck || p == .read
-        let breath = 1 + (calm ? 0.018 : 0.014) * sin(t * (calm ? 1.9 : 2.8))
-        let sway = (calm ? 0.6 : 1.4) * sin(t * 0.8)
-        let bob = (calm ? 0.6 : 1.6) * sin(t * 1.15 + 0.6)
-        let tilt = p == .tilt ? 5 * sin(t * 0.9) : 0
-        let blinking = p.blinkImageName != nil && Self.isBlinking(t)
+        let canvasH = height * 1.3
+        let canvasW = height * 1.7
         return ZStack {
             if fx != .none {
                 CapyParticles(fx: fx, pose: p, t: t)
                     .frame(width: height * 1.35, height: height * 1.2)
             }
-            ZStack {
-                Image(p.imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .opacity(blinking ? 0 : 1)
-                if let blink = p.blinkImageName {
-                    Image(blink)
-                        .resizable()
-                        .scaledToFit()
-                        .opacity(blinking ? 1 : 0)
+            still.opacity(0)
+                .overlay(alignment: .bottom) {
+                    Canvas { ctx, size in
+                        // New pose fades in fast, the old one leaves a beat later, so the body
+                        // never thins out mid-swap; a small squash sells the change.
+                        let dt = Date().timeIntervalSince(swappedAt)
+                        let inA = Ease.smooth(dt / 0.25)
+                        if let prev = previous, dt < 0.5 {
+                            for var f in Self.rigFrames(prev, t: t) {
+                                f.alpha *= 1 - Ease.smooth((dt - 0.15) / 0.3)
+                                Rig.draw(f, in: ctx, size: size, height: height)
+                            }
+                        }
+                        for var f in Self.rigFrames(p, t: t) {
+                            f.alpha *= inA
+                            let squash = 0.05 * Ease.wiggle(dt, k: 4, w: 9)
+                            f.sy -= squash
+                            f.sx += squash * 0.6
+                            Rig.draw(f, in: ctx, size: size, height: height)
+                        }
+                    }
+                    .frame(width: canvasW, height: canvasH)
+                    // Rig.draw stands the feet 3% above the canvas bottom; line them up with the picture.
+                    .offset(y: canvasH * 0.03)
+                    .allowsHitTesting(false)
                 }
-            }
-            .id(p)
-            .transition(.opacity)
-            .frame(height: height)
-            .scaleEffect(x: 2 - breath, y: breath, anchor: .bottom)
-            .rotationEffect(.degrees(sway + tilt), anchor: .bottom)
-            .offset(y: bob + hop)
+                .offset(y: hop)
         }
-        .animation(.easeInOut(duration: 0.5), value: p)
+    }
+
+    /// The resting loop of a pose, with a soft blink when the pose has an eyes-closed twin.
+    static func rigFrames(_ pose: CapyPose, t: Double) -> [RigFrame] {
+        let f = PoseMotion.idle(pose, t: t)
+        guard let blink = pose.blinkImageName, isBlinking(t) else { return [f] }
+        var closed = f
+        closed.image = blink
+        return [f, closed]
     }
 
     /// A blink of about 120 ms every 3–6 s (jittered per cycle, deterministic).
